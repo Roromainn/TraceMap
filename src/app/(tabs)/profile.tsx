@@ -91,7 +91,7 @@ export default function ProfileScreen() {
           </View>
         </View>
         <View style={styles.profileInfo}>
-          <Text style={styles.name}>{user?.email?.split('@')[0].toUpperCase() || 'ATHLETE'}</Text>
+          <Text style={styles.name} accessibilityRole="header">{user?.email?.split('@')[0].toUpperCase() || 'ATHLETE'}</Text>
         </View>
       </View>
 
@@ -116,6 +116,7 @@ export default function ProfileScreen() {
           <TouchableOpacity 
             style={styles.settingItem} 
             onPress={() => dispatch({ type: 'TOGGLE_UNIT_SELECTOR' })}
+            accessibilityRole="button"
           >
             <View style={styles.settingLeft}>
               <View style={[styles.settingIcon, { backgroundColor: colors.surfaceContainerLowest }]}>
@@ -144,6 +145,8 @@ export default function ProfileScreen() {
                     speedUnit === unit.value && styles.unitOptionSelected,
                   ]}
                   onPress={() => setSpeedUnit(unit.value)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: speedUnit === unit.value }}
                 >
                   <Text style={[
                     styles.unitOptionText,
@@ -161,7 +164,7 @@ export default function ProfileScreen() {
 
           <View style={styles.settingDivider} />
 
-          <TouchableOpacity style={styles.settingItem} onPress={handleLogout}>
+          <TouchableOpacity style={styles.settingItem} onPress={handleLogout} accessibilityRole="button">
             <View style={styles.settingLeft}>
               <View style={[styles.settingIcon, { backgroundColor: colors.errorContainer }]}>
                 <MaterialIcons name="logout" size={20} color={colors.error} />
@@ -174,7 +177,7 @@ export default function ProfileScreen() {
       </View>
 
       {/* Footer */}
-      <View style={styles.footer}>
+      <View style={styles.footer} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         <Text style={styles.footerText}>KEEP MOVING.</Text>
       </View>
     </ScrollView>
@@ -355,6 +358,7 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   unitOption: {
+    minHeight: 48,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -382,11 +386,10 @@ const styles = StyleSheet.create({
     opacity: 0.1,
   },
   version: {
-    fontSize: 9,
+    fontSize: 12,
     fontFamily: 'Lexend',
     fontWeight: '700',
-    color: colors.error,
-    opacity: 0.4,
+    color: colors.onSurfaceVariant,
     textTransform: 'uppercase',
     letterSpacing: 1,
     paddingRight: 8,

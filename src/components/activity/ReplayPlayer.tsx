@@ -125,7 +125,13 @@ export default function ReplayPlayer({ points, onPositionChange }: ReplayPlayerP
     <View style={styles.container}>
       {/* Progress Bar */}
       <View style={styles.progressContainer}>
-        <View style={styles.progressBar}>
+        <View
+          style={styles.progressBar}
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel="Progression du replay"
+          accessibilityValue={{ min: 0, max: 100, now: Math.round(progress) }}
+        >
           <View style={[styles.progressFill, { width: `${progress}%` }]} />
         </View>
         <View style={styles.timeRow}>
@@ -137,19 +143,19 @@ export default function ReplayPlayer({ points, onPositionChange }: ReplayPlayerP
       {/* Current Stats */}
       {currentPoint && (
         <View style={styles.statsRow}>
-          <View style={styles.statItem}>
+          <View style={styles.statItem} accessible>
             <MaterialIcons name="speed" size={16} color={colors.primary} />
             <Text style={styles.statValue}>
               {currentSpeed === null ? '--' : (currentSpeed * 3.6).toFixed(1)} km/h
             </Text>
           </View>
           {currentPoint.heart_rate && (
-            <View style={styles.statItem}>
+            <View style={styles.statItem} accessible>
               <MaterialIcons name="favorite" size={16} color={colors.error} />
               <Text style={styles.statValue}>{currentPoint.heart_rate} bpm</Text>
             </View>
           )}
-          <View style={styles.statItem}>
+          <View style={styles.statItem} accessible>
             <MaterialIcons name="trending-up" size={16} color={colors.primary} />
             <Text style={styles.statValue}>{currentPoint.altitude_m.toFixed(0)}m</Text>
           </View>
@@ -158,11 +164,11 @@ export default function ReplayPlayer({ points, onPositionChange }: ReplayPlayerP
 
       {/* Controls */}
       <View style={styles.controls}>
-        <TouchableOpacity style={styles.controlButton} onPress={() => handleSeek('backward')}>
+        <TouchableOpacity style={styles.controlButton} onPress={() => handleSeek('backward')} accessibilityRole="button" accessibilityLabel="Reculer de 10 points">
           <MaterialIcons name="replay-10" size={24} color={colors.onSurface} />
         </TouchableOpacity>
 
-        <TouchableOpacity style={[styles.controlButton, styles.playButton]} onPress={handlePlayPause}>
+        <TouchableOpacity style={[styles.controlButton, styles.playButton]} onPress={handlePlayPause} accessibilityRole="button" accessibilityLabel={isPlaying ? 'Mettre en pause' : 'Lire le parcours'}>
           <MaterialIcons
             name={isPlaying ? 'pause' : 'play-arrow'}
             size={32}
@@ -170,15 +176,15 @@ export default function ReplayPlayer({ points, onPositionChange }: ReplayPlayerP
           />
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.controlButton} onPress={() => handleSeek('forward')}>
+        <TouchableOpacity style={styles.controlButton} onPress={() => handleSeek('forward')} accessibilityRole="button" accessibilityLabel="Avancer de 10 points">
           <MaterialIcons name="forward-10" size={24} color={colors.onSurface} />
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.controlButton} onPress={handleRestart}>
+        <TouchableOpacity style={styles.controlButton} onPress={handleRestart} accessibilityRole="button" accessibilityLabel="Revenir au début">
           <MaterialIcons name="replay" size={24} color={colors.onSurface} />
         </TouchableOpacity>
 
-        <TouchableOpacity style={[styles.controlButton, styles.speedButton]} onPress={handleSpeedChange}>
+        <TouchableOpacity style={[styles.controlButton, styles.speedButton]} onPress={handleSpeedChange} accessibilityRole="button" accessibilityLabel={`Vitesse de lecture ${playbackSpeed} fois`}>
           <Text style={styles.speedText}>{playbackSpeed}x</Text>
         </TouchableOpacity>
       </View>

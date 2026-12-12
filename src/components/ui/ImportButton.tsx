@@ -62,6 +62,9 @@ export function ImportButton({ onFileSelected, disabled, style }: ImportButtonPr
       onPress={handleImport}
       disabled={isImporting || disabled}
       activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityLabel="Import a GPX file"
+      accessibilityState={{ disabled: isImporting || disabled, busy: isImporting }}
     >
       {isImporting ? (
         <ActivityIndicator color={colors.white} size="small" />
@@ -77,6 +80,7 @@ export function ImportButton({ onFileSelected, disabled, style }: ImportButtonPr
 
 const styles = StyleSheet.create({
   button: {
+    minHeight: 48,
     position: 'absolute',
     bottom: 20,
     right: 20,

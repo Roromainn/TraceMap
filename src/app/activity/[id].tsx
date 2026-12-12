@@ -75,9 +75,9 @@ export default function ActivityDetailScreen() {
     return (
       <View style={styles.notFound}>
         <MaterialIcons name="error-outline" size={64} color={colors.outline} />
-        <Text style={styles.notFoundTitle}>Activité introuvable</Text>
+        <Text style={styles.notFoundTitle} accessibilityRole="header">Activité introuvable</Text>
         <Text style={styles.notFoundText}>Cette activité n'existe pas ou a été supprimée.</Text>
-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+        <TouchableOpacity style={styles.backButton} accessibilityRole="button" onPress={() => router.back()}>
           <MaterialIcons name="arrow-back" size={20} color={colors.white} />
           <Text style={styles.backButtonText}>Retour</Text>
         </TouchableOpacity>
@@ -88,7 +88,7 @@ export default function ActivityDetailScreen() {
   return (
     <ScrollView style={styles.container}>
       {/* Map */}
-      <View style={styles.mapContainer}>
+      <View style={styles.mapContainer} accessible accessibilityLabel="Carte du parcours">
         {activity && activity.points && activity.points.length >= 2 ? (
           <TerrainMap
             traces={[{
@@ -121,7 +121,7 @@ export default function ActivityDetailScreen() {
       {activity && (
         <>
           <View style={styles.headerInfo}>
-            <Text style={styles.activityTitle}>{activity.title || 'Untitled Activity'}</Text>
+            <Text style={styles.activityTitle} accessibilityRole="header">{activity.title || 'Untitled Activity'}</Text>
             {activity.stats && (
               <>
                 <View style={styles.dateRow}>
@@ -162,7 +162,7 @@ export default function ActivityDetailScreen() {
       {/* Elevation Chart */}
       {activity && activity.points && activity.points.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>📈 Profil d'élévation</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">📈 Profil d'élévation</Text>
           <ElevationChart points={activity.points} />
         </View>
       )}
@@ -170,7 +170,7 @@ export default function ActivityDetailScreen() {
       {/* Heart Rate Zones */}
       {activity && activity.stats?.avg_hr && activity.points && activity.points.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>💓 Zones de fréquence cardiaque</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">💓 Zones de fréquence cardiaque</Text>
           <HRZonesChart points={activity.points} />
         </View>
       )}
@@ -178,7 +178,7 @@ export default function ActivityDetailScreen() {
       {/* Heart Rate Evolution */}
       {activity && activity.stats?.avg_hr && activity.points && activity.points.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>📊 Évolution FC</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">📊 Évolution FC</Text>
           <HREvolutionChart points={activity.points} />
         </View>
       )}
@@ -186,7 +186,7 @@ export default function ActivityDetailScreen() {
       {/* Replay Player */}
       {activity && activity.points && activity.points.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>🎬 Replay du parcours</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">🎬 Replay du parcours</Text>
           <ReplayPlayer points={activity.points} />
         </View>
       )}
@@ -194,7 +194,7 @@ export default function ActivityDetailScreen() {
       {/* Splits Section */}
       {activity && activity.stats && activity.points && activity.points.length > 0 && (
         <View style={styles.splitsSection}>
-          <Text style={styles.sectionTitle}>🏃 Km Splits</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">🏃 Km Splits</Text>
           <View style={styles.splitsHeader}>
             <Text style={styles.splitHeaderLabel}>Kilometer</Text>
             <Text style={styles.splitHeaderLabel}>Pace</Text>
@@ -210,7 +210,12 @@ export default function ActivityDetailScreen() {
               const elevation = Math.round(split.elevation_m);
 
               return (
-                <View key={split.index} style={[styles.splitRow, isFastest && styles.splitRowFastest]}>
+                <View
+                  key={split.index}
+                  style={[styles.splitRow, isFastest && styles.splitRowFastest]}
+                  accessible
+                  accessibilityLabel={`Kilomètre ${split.index + 1}, allure ${Math.floor(paceTotal / 60)} minutes ${paceTotal % 60}, dénivelé ${elevation} mètres, fréquence cardiaque ${split.avg_hr ?? 'inconnue'}${isFastest ? ', le plus rapide' : ''}`}
+                >
                   <Text style={[styles.splitIndex, isFastest && styles.splitIndexFastest]}>
                     {split.distance_m >= 1000 ? split.index + 1 : (split.distance_m / 1000).toFixed(2)}
                   </Text>
@@ -305,7 +310,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: 'Lexend',
     fontWeight: '600',
-    color: colors.outline,
+    color: colors.onSurfaceVariant,
     marginTop: 8,
   },
   headerInfo: {
@@ -368,7 +373,7 @@ const styles = StyleSheet.create({
     color: colors.onSurface,
   },
   statLabel: {
-    fontSize: 10,
+    fontSize: 12,
     fontFamily: 'Lexend',
     fontWeight: '700',
     color: colors.onSurfaceVariant,
@@ -404,7 +409,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.outlineVariant,
   },
   splitHeaderLabel: {
-    fontSize: 10,
+    fontSize: 12,
     fontFamily: 'Lexend',
     fontWeight: '700',
     color: colors.onSurfaceVariant,
@@ -455,10 +460,10 @@ const styles = StyleSheet.create({
     color: colors.onPrimary,
   },
   fastestLabel: {
-    fontSize: 8,
+    fontSize: 12,
     fontFamily: 'Lexend',
     fontWeight: '700',
-    color: colors.primaryFixedDim,
+    color: colors.onPrimary,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginTop: 2,

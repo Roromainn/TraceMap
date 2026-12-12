@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, TextInput, Button, StyleSheet, Alert } from 'react-native';
+import { View, TextInput, StyleSheet, Alert, TouchableOpacity, Text } from 'react-native';
 import { useSessionStore } from '../../stores/sessionStore';
 import { colors } from '../../utils/colors';
 
@@ -21,6 +21,7 @@ export function SignInForm() {
       <TextInput
         style={styles.input}
         placeholder="Email"
+        accessibilityLabel="Email"
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -29,11 +30,14 @@ export function SignInForm() {
       <TextInput
         style={styles.input}
         placeholder="Password"
+        accessibilityLabel="Password"
         value={password}
         onChangeText={setPassword}
         secureTextEntry
       />
-      <Button title="Sign In" onPress={handleSignIn} color={colors.primary} />
+      <TouchableOpacity style={styles.button} onPress={handleSignIn} accessibilityRole="button">
+        <Text style={styles.buttonText}>Sign In</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -45,10 +49,22 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: colors.lightGray,
+    borderColor: colors.outline,
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
     backgroundColor: colors.white,
+  },
+  button: {
+    minHeight: 48,
+    borderRadius: 4,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+  },
+  buttonText: {
+    color: colors.white,
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

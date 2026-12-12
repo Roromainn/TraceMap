@@ -23,6 +23,9 @@ function KINETICTabBar({ state, descriptors, navigation }: any) {
               navigation.navigate(route.name);
             }}
             activeOpacity={0.7}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isFocused }}
+            accessibilityLabel={options.title}
           >
             {icon && icon({ focused: isFocused, color, size: 24 })}
             <Text
@@ -61,7 +64,7 @@ export default function TabsLayout() {
               name={focused ? 'explore' : 'explore'}
               size={24}
               color={color}
-              style={{ opacity: focused ? 1 : 0.6 }}
+             
             />
           ),
         }}
@@ -88,7 +91,7 @@ export default function TabsLayout() {
               name={focused ? 'person' : 'person'}
               size={24}
               color={color}
-              style={{ opacity: focused ? 1 : 0.6 }}
+             
             />
           ),
         }}
@@ -121,7 +124,7 @@ const styles = StyleSheet.create({
     minWidth: Dimensions.get('window').width / 3,
   },
   tabLabel: {
-    fontSize: 10,
+    fontSize: 12,
     fontFamily: 'Lexend',
     fontWeight: '600',
     textTransform: 'uppercase',

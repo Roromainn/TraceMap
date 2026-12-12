@@ -45,7 +45,13 @@ export function HRZonesChart({ points, maxHR = 190 }: HRZonesChartProps) {
   }
 
   return (
-    <View style={styles.container} testID="hr-zones-chart">
+    <View
+      style={styles.container}
+      testID="hr-zones-chart"
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={`Temps par zone cardiaque : ${zoneData.map((d) => `zone ${d.zone}, ${d.y} minutes`).join(' ; ')}`}
+    >
       <View style={styles.summary}>
         <Text style={styles.summaryText}>
           FC moy. <Text style={styles.summaryValue}>
@@ -113,7 +119,7 @@ const styles = StyleSheet.create({
   },
   summaryValue: {
     fontWeight: '700',
-    color: colors.hrZone4,
+    color: colors.darkGray,
   },
   legend: {
     flexDirection: 'row',
@@ -132,7 +138,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   legendLabel: {
-    fontSize: 10,
+    fontSize: 12,
     color: colors.darkGray,
   },
   empty: {
@@ -154,7 +160,7 @@ const styles = StyleSheet.create({
   },
   emptySubtext: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: colors.onSurfaceVariant,
     textAlign: 'center',
   },
 });

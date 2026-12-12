@@ -77,10 +77,10 @@ export default function FeedScreen() {
 
   const getActivityColor = (type: string) => {
     switch (type) {
-      case 'run': return '#F97316';
-      case 'ride': return '#3B82F6';
-      case 'hike': return '#10B981';
-      default: return '#8B5CF6';
+      case 'run': return colors.activityRun;
+      case 'ride': return colors.activityRide;
+      case 'hike': return colors.activityHike;
+      default: return colors.activityOther;
     }
   };
 
@@ -95,13 +95,14 @@ export default function FeedScreen() {
           <Text style={styles.emptyIcon}>🗺️</Text>
           <Text style={styles.emptySubIcon}>📍</Text>
         </View>
-        <Text style={styles.emptyTitle}>No activities yet</Text>
+        <Text accessibilityRole="header" style={styles.emptyTitle}>No activities yet</Text>
         <Text style={styles.emptySubtitle}>
           Import a GPX file or record your first{'\n'}activity
         </Text>
         <TouchableOpacity
           testID="fab-add"
           style={styles.emptyButton}
+          accessibilityRole="button"
           onPress={handleAddPress}
         >
           <Text style={styles.emptyButtonText}>Record an activity</Text>
@@ -123,7 +124,11 @@ export default function FeedScreen() {
         data={activities}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <TouchableOpacity style={styles.card} onPress={() => handleActivityPress(item.id)}>
+          <TouchableOpacity
+            style={styles.card}
+            onPress={() => handleActivityPress(item.id)}
+            accessibilityRole="button"
+          >
             {/* Card Header */}
             <View style={styles.cardHeader}>
               <View style={styles.userInfo}>
@@ -183,7 +188,7 @@ export default function FeedScreen() {
         ListHeaderComponent={
           <View style={styles.statsSection}>
             <Text style={styles.statsTitle}>All time</Text>
-            <Text style={styles.statsSubtitle}>Activity Feed</Text>
+            <Text accessibilityRole="header" style={styles.statsSubtitle}>Activity Feed</Text>
             <View style={styles.bentoStats}>
               <View style={styles.bentoCard}>
                 <MaterialIcons name="speed" size={24} color={colors.primary} style={{ marginBottom: 12 }} />
@@ -203,7 +208,9 @@ export default function FeedScreen() {
       {/* Floating Action Button */}
     <TouchableOpacity 
       testID="fab-add"
-      style={styles.fab} 
+      style={styles.fab}
+      accessibilityRole="button"
+      accessibilityLabel="Record an activity"
       activeOpacity={0.8}
       onPress={handleAddPress}
     >
@@ -250,7 +257,7 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   statsTitle: {
-    fontSize: 10,
+    fontSize: 12,
     fontFamily: 'Lexend',
     fontWeight: '700',
     color: colors.primary,
@@ -289,7 +296,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   bentoLabel: {
-    fontSize: 9,
+    fontSize: 12,
     fontFamily: 'Lexend',
     fontWeight: '700',
     color: colors.onSurfaceVariant,
@@ -372,7 +379,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   metricLabel: {
-    fontSize: 9,
+    fontSize: 12,
     fontFamily: 'Lexend',
     fontWeight: '700',
     color: colors.onSurfaceVariant,
@@ -415,7 +422,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   badgeText: {
-    fontSize: 10,
+    fontSize: 12,
     fontFamily: 'Lexend',
     fontWeight: '800',
     color: colors.onSurface,
@@ -473,6 +480,8 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   emptyButton: {
+    minHeight: 48,
+    justifyContent: 'center',
     backgroundColor: colors.primary,
     paddingHorizontal: 24,
     paddingVertical: 12,

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, Button, StyleSheet, Alert } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Alert, TouchableOpacity } from 'react-native';
 import { Link } from 'expo-router';
 import { useSessionStore } from '../../stores/sessionStore';
 import { colors } from '../../utils/colors';
@@ -22,12 +22,13 @@ export default function SignUpScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Create your account</Text>
+      <Text style={styles.title} accessibilityRole="header">Create your account</Text>
 
       <View style={styles.form}>
         <TextInput
           style={styles.input}
           placeholder="Email"
+        accessibilityLabel="Email"
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -36,11 +37,14 @@ export default function SignUpScreen() {
         <TextInput
           style={styles.input}
           placeholder="Password (6 characters minimum)"
+          accessibilityLabel="Password"
           value={password}
           onChangeText={setPassword}
           secureTextEntry
         />
-        <Button title="Sign Up" onPress={handleSignUp} color={colors.primary} />
+        <TouchableOpacity style={styles.button} onPress={handleSignUp} accessibilityRole="button">
+        <Text style={styles.buttonText}>Sign Up</Text>
+      </TouchableOpacity>
       </View>
 
       <View style={styles.footer}>
@@ -73,19 +77,33 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: colors.lightGray,
+    borderColor: colors.outline,
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
     backgroundColor: colors.white,
   },
   footer: {
+    alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',
     marginTop: 24,
   },
   link: {
+    paddingVertical: 14,
     color: colors.primary,
+    fontWeight: '600',
+  },
+  button: {
+    minHeight: 48,
+    borderRadius: 4,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+  },
+  buttonText: {
+    color: colors.white,
+    fontSize: 16,
     fontWeight: '600',
   },
 });

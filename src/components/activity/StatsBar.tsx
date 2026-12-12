@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 11,
-    color: '#6B7280',
+    color: colors.onSurfaceVariant,
     marginTop: 4,
   },
 });

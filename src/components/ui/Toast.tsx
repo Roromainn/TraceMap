@@ -62,11 +62,11 @@ export function Toast({ message, type, visible, onHide, duration = 3000 }: Toast
   const getIcon = () => {
     switch (type) {
       case 'success':
-        return { name: 'checkmark-circle' as const, color: '#10B981' };
+        return { name: 'checkmark-circle' as const, color: colors.hrZone3 };
       case 'error':
-        return { name: 'close-circle' as const, color: '#EF4444' };
+        return { name: 'close-circle' as const, color: colors.hrZone5 };
       case 'info':
-        return { name: 'information-circle' as const, color: '#3B82F6' };
+        return { name: 'information-circle' as const, color: colors.hrZone2 };
     }
   };
 
@@ -96,6 +96,9 @@ export function Toast({ message, type, visible, onHide, duration = 3000 }: Toast
 
   return (
     <Animated.View
+      accessible
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
       style={[
         styles.container,
         {

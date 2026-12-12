@@ -51,7 +51,13 @@ export function HREvolutionChart({ points }: HREvolutionChartProps) {
   };
 
   return (
-    <View style={styles.container} testID="hr-evolution-chart">
+    <View
+      style={styles.container}
+      testID="hr-evolution-chart"
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={`Évolution de la fréquence cardiaque : minimum ${minHR}, moyenne ${avgHR}, maximum ${maxHR} battements par minute`}
+    >
       {/* Stats résumé */}
       <View style={styles.stats}>
         <View style={styles.statItem}>
@@ -122,7 +128,7 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontSize: 11,
-    color: '#9CA3AF',
+    color: colors.onSurfaceVariant,
     marginBottom: 2,
   },
   statValue: {
@@ -141,6 +147,6 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 13,
-    color: '#9CA3AF',
+    color: colors.onSurfaceVariant,
   },
 });

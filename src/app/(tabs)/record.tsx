@@ -11,10 +11,10 @@ import { colors } from '../../utils/colors';
 import { LineString } from 'geojson';
 
 const ACTIVITY_TYPES = [
-  { value: 'run', label: 'Running', icon: 'directions-run', color: '#F97316' },
-  { value: 'ride', label: 'Cycling', icon: 'directions-bike', color: '#3B82F6' },
-  { value: 'hike', label: 'Hiking', icon: 'hiking', color: '#10B981' },
-  { value: 'other', label: 'Other', icon: 'directions-walk', color: '#8B5CF6' },
+  { value: 'run', label: 'Running', icon: 'directions-run', color: colors.activityRun },
+  { value: 'ride', label: 'Cycling', icon: 'directions-bike', color: colors.activityRide },
+  { value: 'hike', label: 'Hiking', icon: 'hiking', color: colors.activityHike },
+  { value: 'other', label: 'Other', icon: 'directions-walk', color: colors.activityOther },
 ];
 
 export default function RecordScreen() {
@@ -163,15 +163,15 @@ export default function RecordScreen() {
     return (
       <View style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()}>
+          <TouchableOpacity style={styles.iconButton} accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()}>
             <MaterialIcons name="arrow-back" size={24} color={colors.onSurfaceVariant} />
           </TouchableOpacity>
           <Text style={styles.logo}>KINETIC</Text>
-          <View style={{ width: 24 }} />
+          <View style={{ width: 48 }} />
         </View>
 
         <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
-          <Text style={styles.title}>New Activity</Text>
+          <Text style={styles.title} accessibilityRole="header">New Activity</Text>
           <Text style={styles.subtitle}>Select your activity type</Text>
 
           <View style={styles.typeGrid}>
@@ -186,6 +186,8 @@ export default function RecordScreen() {
                   ],
                 ]}
                 onPress={() => setSelectedType(type.value as any)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: selectedType === type.value }}
               >
                 <MaterialIcons
                   name={type.icon as any}
@@ -205,6 +207,7 @@ export default function RecordScreen() {
           <TouchableOpacity
             style={[styles.startButton, { backgroundColor: ACTIVITY_TYPES.find(t => t.value === selectedType)?.color }]}
             onPress={handleStart}
+            accessibilityRole="button"
           >
             <MaterialIcons name="play-arrow" size={28} color={colors.white} />
             <Text style={styles.startButtonText}>Start {selectedType.charAt(0).toUpperCase() + selectedType.slice(1)}</Text>
@@ -218,7 +221,7 @@ export default function RecordScreen() {
     <>
       <View style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => {
+          <TouchableOpacity style={styles.iconButton} accessibilityRole="button" accessibilityLabel="End recording" onPress={() => {
             Alert.alert(
               'End Activity?',
               'This will delete your current recording',
@@ -233,8 +236,8 @@ export default function RecordScreen() {
           }}>
             <MaterialIcons name="close" size={24} color={colors.onSurfaceVariant} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>{activityType?.toUpperCase()}</Text>
-          <View style={{ width: 24 }} />
+          <Text style={styles.headerTitle} accessibilityRole="header">{activityType?.toUpperCase()}</Text>
+          <View style={{ width: 48 }} />
         </View>
 
         <View style={styles.mapContainer}>
@@ -253,21 +256,21 @@ export default function RecordScreen() {
         </View>
 
         <View style={styles.statsGrid}>
-          <View style={styles.statBox}>
+          <View style={styles.statBox} accessible>
             <Text style={styles.statValue}>{distanceKm}</Text>
             <Text style={styles.statLabel}>km</Text>
           </View>
-          <View style={[styles.statBox, styles.statBorder]}>
+          <View style={[styles.statBox, styles.statBorder]} accessible>
             <Text style={styles.statValue}>{paceStr}</Text>
             <Text style={styles.statLabel}>min/km</Text>
           </View>
-          <View style={styles.statBox}>
+          <View style={styles.statBox} accessible>
             <Text style={styles.statValue}>{elevationM}</Text>
             <Text style={styles.statLabel}>elev m</Text>
           </View>
         </View>
 
-        <View style={styles.statusContainer}>
+        <View style={styles.statusContainer} accessible accessibilityLiveRegion="polite">
           <View style={styles.statusDot} />
           <Text style={styles.statusText}>
             {status === 'paused' ? 'Paused' : 'Recording...'}
@@ -276,16 +279,16 @@ export default function RecordScreen() {
 
         <View style={styles.controls}>
           {status === 'paused' ? (
-            <TouchableOpacity style={[styles.controlButton, styles.resumeButton]} onPress={resumeRecording}>
+            <TouchableOpacity style={[styles.controlButton, styles.resumeButton]} onPress={resumeRecording} accessibilityRole="button" accessibilityLabel="Resume recording">
               <MaterialIcons name="play-arrow" size={32} color={colors.white} />
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity style={[styles.controlButton, styles.pauseButton]} onPress={pauseRecording}>
+            <TouchableOpacity style={[styles.controlButton, styles.pauseButton]} onPress={pauseRecording} accessibilityRole="button" accessibilityLabel="Pause recording">
               <MaterialIcons name="pause" size={32} color={colors.white} />
             </TouchableOpacity>
           )}
           
-          <TouchableOpacity style={[styles.controlButton, styles.stopButton]} onPress={handleStop}>
+          <TouchableOpacity style={[styles.controlButton, styles.stopButton]} onPress={handleStop} accessibilityRole="button" accessibilityLabel="Stop recording">
             <MaterialIcons name="stop" size={32} color={colors.white} />
           </TouchableOpacity>
         </View>
@@ -293,10 +296,10 @@ export default function RecordScreen() {
 
       <Modal visible={showSummary} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
+          <View style={styles.modalContent} accessibilityViewIsModal>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Activity Summary</Text>
-              <TouchableOpacity onPress={handleDiscard}>
+              <Text style={styles.modalTitle} accessibilityRole="header">Activity Summary</Text>
+              <TouchableOpacity style={styles.iconButton} accessibilityRole="button" accessibilityLabel="Discard activity" onPress={handleDiscard}>
                 <MaterialIcons name="close" size={24} color={colors.onSurface} />
               </TouchableOpacity>
             </View>
@@ -313,6 +316,7 @@ export default function RecordScreen() {
                 <MaterialIcons name="edit" size={20} color={colors.outline} />
                 <TextInput
                   style={styles.nameInput}
+                    accessibilityLabel="Activity name"
                   placeholder="e.g., Morning Run, Evening Ride..."
                   value={activityName}
                   onChangeText={setActivityName}
@@ -321,19 +325,19 @@ export default function RecordScreen() {
               </View>
 
               <View style={styles.summaryStats}>
-                <View style={styles.summaryStat}>
+                <View style={styles.summaryStat} accessible>
                   <Text style={styles.summaryStatValue}>{distanceKm}</Text>
                   <Text style={styles.summaryStatLabel}>Distance (km)</Text>
                 </View>
-                <View style={styles.summaryStat}>
+                <View style={styles.summaryStat} accessible>
                   <Text style={styles.summaryStatValue}>{formatTime(elapsedSeconds)}</Text>
                   <Text style={styles.summaryStatLabel}>Duration</Text>
                 </View>
-                <View style={styles.summaryStat}>
+                <View style={styles.summaryStat} accessible>
                   <Text style={styles.summaryStatValue}>{paceStr}</Text>
                   <Text style={styles.summaryStatLabel}>Pace</Text>
                 </View>
-                <View style={styles.summaryStat}>
+                <View style={styles.summaryStat} accessible>
                   <Text style={styles.summaryStatValue}>{elevationM}</Text>
                   <Text style={styles.summaryStatLabel}>Elevation (m)</Text>
                 </View>
@@ -341,12 +345,13 @@ export default function RecordScreen() {
             </ScrollView>
 
             <View style={styles.modalFooter}>
-              <TouchableOpacity style={[styles.modalButton, styles.discardButton]} onPress={handleDiscard}>
+              <TouchableOpacity style={[styles.modalButton, styles.discardButton]} onPress={handleDiscard} accessibilityRole="button">
                 <Text style={styles.discardButtonText}>Discard</Text>
               </TouchableOpacity>
               <TouchableOpacity 
                 style={[styles.modalButton, styles.saveButton]} 
                 onPress={handleSave}
+                accessibilityRole="button"
               >
                 <MaterialIcons name="check" size={20} color={colors.white} />
                 <Text style={styles.saveButtonText}>Save Activity</Text>
@@ -370,13 +375,13 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 16, fontFamily: 'Lexend', fontWeight: '500', color: colors.onSurfaceVariant, marginBottom: 32 },
   typeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginBottom: 32 },
   typeOption: { width: '47%', backgroundColor: colors.surfaceContainerLow, borderRadius: 20, padding: 24, alignItems: 'center', gap: 12, borderWidth: 3, borderColor: 'transparent' },
-  typeOptionSelected: { backgroundColor: colors.primaryContainer },
+  typeOptionSelected: { backgroundColor: colors.surfaceContainerLowest},
   typeLabel: { fontSize: 15, fontFamily: 'Lexend', fontWeight: '700', color: colors.onSurfaceVariant },
   startButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, paddingVertical: 20, borderRadius: 28, shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.15, shadowRadius: 16, elevation: 6 },
   startButtonText: { fontSize: 18, fontFamily: 'Lexend', fontWeight: '800', color: colors.white },
   mapContainer: { flex: 1, minHeight: 80, width: '100%', backgroundColor: colors.surfaceContainerLow },
   mapPlaceholder: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.surfaceContainerHigh },
-  mapPlaceholderText: { fontSize: 14, fontFamily: 'Lexend', fontWeight: '600', color: colors.outline, marginTop: 8 },
+  mapPlaceholderText: { color: colors.onSurfaceVariant, fontSize: 14, fontFamily: 'Lexend', fontWeight: '600', marginTop: 8 },
   timerContainer: { alignItems: 'center', paddingVertical: 24, backgroundColor: colors.white },
   timer: { fontSize: 64, fontFamily: 'Lexend', fontWeight: '900', color: colors.onSurface, fontVariant: ['tabular-nums'] },
   statsGrid: { flexDirection: 'row', backgroundColor: colors.white, marginHorizontal: 16, borderRadius: 20, padding: 20, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 3 },
@@ -399,16 +404,17 @@ const styles = StyleSheet.create({
   modalBody: { padding: 24 },
   modalMapContainer: { height: 200, borderRadius: 16, overflow: 'hidden', marginBottom: 24 },
   sectionLabel: { fontSize: 12, fontFamily: 'Lexend', fontWeight: '700', color: colors.onSurfaceVariant, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12 },
-  nameInputContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceContainerLowest, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: colors.outlineVariant, marginBottom: 24, gap: 12 },
+  nameInputContainer: { borderColor: colors.outline, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceContainerLowest, borderRadius: 12, padding: 16, borderWidth: 1, marginBottom: 24, gap: 12 },
   nameInput: { flex: 1, fontSize: 16, fontFamily: 'Lexend', fontWeight: '500', color: colors.onSurface },
   summaryStats: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   summaryStat: { width: '48%', backgroundColor: colors.surfaceContainerLow, borderRadius: 16, padding: 16, alignItems: 'center' },
   summaryStatValue: { fontSize: 24, fontFamily: 'Lexend', fontWeight: '800', color: colors.onSurface },
-  summaryStatLabel: { fontSize: 10, fontFamily: 'Lexend', fontWeight: '700', color: colors.onSurfaceVariant, textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 4 },
+  summaryStatLabel: { fontSize: 12, fontFamily: 'Lexend', fontWeight: '700', color: colors.onSurfaceVariant, textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 4 },
   modalFooter: { flexDirection: 'row', gap: 12, padding: 24, borderTopWidth: 1, borderTopColor: colors.outlineVariant },
   modalButton: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 16, borderRadius: 16 },
   discardButton: { backgroundColor: colors.surfaceContainerHigh },
   discardButtonText: { fontSize: 15, fontFamily: 'Lexend', fontWeight: '700', color: colors.onSurfaceVariant },
   saveButton: { backgroundColor: colors.primary },
   saveButtonText: { fontSize: 15, fontFamily: 'Lexend', fontWeight: '700', color: colors.white },
+  iconButton: { width: 48, height: 48, justifyContent: 'center', alignItems: 'center' },
 });

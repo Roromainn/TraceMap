@@ -7,7 +7,7 @@ import { Link } from 'expo-router';
 export default function SignInScreen() {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Welcome to TraceMap</Text>
+      <Text style={styles.title} accessibilityRole="header">Welcome to TraceMap</Text>
       
       <SignInForm />
       
@@ -36,11 +36,13 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   footer: {
+    alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',
     marginTop: 24,
   },
   link: {
+    paddingVertical: 14,
     color: colors.primary,
     fontWeight: '600',
   },

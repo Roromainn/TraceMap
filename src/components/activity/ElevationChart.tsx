@@ -14,7 +14,13 @@ export function ElevationChart({ points }: ElevationChartProps) {
   }));
 
   return (
-    <View style={styles.container} testID="elevation-chart">
+    <View
+      style={styles.container}
+      testID="elevation-chart"
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={`Profil d'élévation, de ${Math.round(Math.min(...points.map((p) => p.altitude_m)))} à ${Math.round(Math.max(...points.map((p) => p.altitude_m)))} mètres`}
+    >
       <VictoryChart
         height={200}
         width={350}
