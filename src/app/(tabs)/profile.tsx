@@ -65,8 +65,6 @@ export default function ProfileScreen() {
 
   // Calculate monthly distance
   const monthlyDistance = getMonthlyDistance();
-  const monthlyGoal = 200;
-  const monthlyPercent = monthlyGoal > 0 ? (monthlyDistance / monthlyGoal) * 100 : 0;
   const now = new Date();
 
   const SPEED_UNITS: { value: SpeedUnit; label: string }[] = [
@@ -80,13 +78,7 @@ export default function ProfileScreen() {
     <ScrollView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity>
-          <MaterialIcons name="menu" size={24} color={colors.onSurfaceVariant} />
-        </TouchableOpacity>
         <Text style={styles.logo}>KINETIC</Text>
-        <TouchableOpacity>
-          <MaterialIcons name="notifications-none" size={24} color={colors.onSurfaceVariant} />
-        </TouchableOpacity>
       </View>
 
       {/* Profile Hero */}
@@ -97,12 +89,8 @@ export default function ProfileScreen() {
               {user?.email?.charAt(0).toUpperCase() || 'U'}
             </Text>
           </View>
-          <TouchableOpacity style={styles.editAvatar}>
-            <MaterialIcons name="edit" size={16} color={colors.onPrimary} />
-          </TouchableOpacity>
         </View>
         <View style={styles.profileInfo}>
-          <Text style={styles.badge}>Active Athlete</Text>
           <Text style={styles.name}>{user?.email?.split('@')[0].toUpperCase() || 'ATHLETE'}</Text>
         </View>
       </View>
@@ -116,41 +104,8 @@ export default function ProfileScreen() {
           </View>
           <View style={styles.goalValue}>
             <Text style={styles.goalNumber}>{monthlyDistance.toFixed(1)}</Text>
-            <Text style={styles.goalUnit}>/ {monthlyGoal} KM</Text>
+            <Text style={styles.goalUnit}>KM</Text>
           </View>
-        </View>
-        <View style={styles.progressBar}>
-          <View style={[styles.progressFill, { width: `${monthlyPercent}%` }]} />
-        </View>
-        <View style={styles.goalFooter}>
-          <Text style={styles.goalPercent}>{monthlyPercent.toFixed(0)}% Complete</Text>
-        </View>
-      </View>
-
-      {/* Stats Grid */}
-      <View style={styles.statsGrid}>
-        <TouchableOpacity style={[styles.statCard, styles.statCardLarge]}>
-          <View style={[styles.statIcon, { backgroundColor: colors.primary }]}>
-            <MaterialIcons name="bar-chart" size={24} color={colors.onPrimary} />
-          </View>
-          <Text style={styles.statTitle}>My Stats</Text>
-          <Text style={styles.statSubtitle}>Lifetime metrics & PRs</Text>
-        </TouchableOpacity>
-        <View style={styles.statCardsSmall}>
-          <TouchableOpacity style={[styles.statCard, styles.statCardSmall, { borderLeftWidth: 4, borderLeftColor: colors.primary }]}>
-            <View>
-              <Text style={styles.statTitle}>My Routes</Text>
-              <Text style={styles.statCount}>24 Saved</Text>
-            </View>
-            <MaterialIcons name="route" size={24} color={colors.primaryFixedDim} />
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.statCard, styles.statCardSmall, { borderLeftWidth: 4, borderLeftColor: colors.tertiary }]}>
-            <View>
-              <Text style={styles.statTitle}>Equipment</Text>
-              <Text style={styles.statCount}>4 Active</Text>
-            </View>
-            <MaterialIcons name="inventory-2" size={24} color={colors.tertiary} />
-          </TouchableOpacity>
         </View>
       </View>
 
@@ -206,40 +161,14 @@ export default function ProfileScreen() {
 
           <View style={styles.settingDivider} />
 
-          <TouchableOpacity style={styles.settingItem}>
+          <TouchableOpacity style={styles.settingItem} onPress={handleLogout}>
             <View style={styles.settingLeft}>
-              <View style={[styles.settingIcon, { backgroundColor: colors.surfaceContainerLowest }]}>
-                <MaterialIcons name="lock" size={20} color={colors.onSurfaceVariant} />
-              </View>
-              <Text style={styles.settingLabel}>Privacy & Security</Text>
-            </View>
-            <MaterialIcons name="chevron-right" size={24} color={colors.outline} />
-          </TouchableOpacity>
-
-          <View style={styles.settingDivider} />
-
-          <TouchableOpacity style={styles.settingItem}>
-            <View style={styles.settingLeft}>
-              <View style={[styles.settingIcon, { backgroundColor: colors.surfaceContainerLowest }]}>
-                <MaterialIcons name="palette" size={20} color={colors.onSurfaceVariant} />
-              </View>
-              <Text style={styles.settingLabel}>Appearance</Text>
-            </View>
-            <MaterialIcons name="chevron-right" size={24} color={colors.outline} />
-          </TouchableOpacity>
-
-          <View style={styles.settingDivider} />
-
-          <TouchableOpacity style={styles.settingItem}>
-            <View style={styles.settingLeft}>
-              <View style={[styles.settingIcon, { backgroundColor: colors.error, opacity: 0.1 }]}>
+              <View style={[styles.settingIcon, { backgroundColor: colors.errorContainer }]}>
                 <MaterialIcons name="logout" size={20} color={colors.error} />
               </View>
               <Text style={[styles.settingLabel, { color: colors.error }]}>Log Out</Text>
             </View>
-            <TouchableOpacity onPress={handleLogout}>
-              <MaterialIcons name="chevron-right" size={24} color={colors.error} />
-            </TouchableOpacity>
+            <MaterialIcons name="chevron-right" size={24} color={colors.error} />
           </TouchableOpacity>
         </View>
       </View>
@@ -308,31 +237,9 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: colors.onPrimaryContainer,
   },
-  editAvatar: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 3,
-    borderColor: colors.surface,
-  },
   profileInfo: {
     flex: 1,
     paddingBottom: 8,
-  },
-  badge: {
-    fontSize: 10,
-    fontFamily: 'Lexend',
-    fontWeight: '700',
-    color: colors.primary,
-    textTransform: 'uppercase',
-    letterSpacing: 2,
-    marginBottom: 8,
   },
   name: {
     fontSize: 32,
@@ -390,99 +297,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Lexend',
     fontWeight: '700',
     color: colors.onSurfaceVariant,
-  },
-  progressBar: {
-    width: '100%',
-    height: 12,
-    backgroundColor: colors.surfaceContainerHigh,
-    borderRadius: 6,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: colors.primary,
-    borderRadius: 6,
-  },
-  goalFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 16,
-  },
-  goalPercent: {
-    fontSize: 10,
-    fontFamily: 'Lexend',
-    fontWeight: '700',
-    color: colors.onSurfaceVariant,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  statsGrid: {
-    flexDirection: 'row',
-    paddingHorizontal: 24,
-    paddingTop: 24,
-    gap: 16,
-  },
-  statCard: {
-    backgroundColor: colors.surfaceContainerLow,
-    borderRadius: 16,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
-    elevation: 2,
-  },
-  statCardLarge: {
-    flex: 1,
-    aspectRatio: 1,
-    justifyContent: 'space-between',
-  },
-  statCardsSmall: {
-    flex: 1,
-    gap: 16,
-  },
-  statCardSmall: {
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    aspectRatio: 'auto',
-  },
-  statIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  statTitle: {
-    fontSize: 15,
-    fontFamily: 'Lexend',
-    fontWeight: '700',
-    color: colors.onSurface,
-    marginTop: 12,
-  },
-  statSubtitle: {
-    fontSize: 11,
-    fontFamily: 'Lexend',
-    fontWeight: '500',
-    color: colors.onSurfaceVariant,
-    marginTop: 4,
-  },
-  statCount: {
-    fontSize: 10,
-    fontFamily: 'Lexend',
-    fontWeight: '700',
-    color: colors.onSurfaceVariant,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginTop: 4,
   },
   settingsSection: {
     marginTop: 32,

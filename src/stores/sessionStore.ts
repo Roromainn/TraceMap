@@ -8,7 +8,6 @@ interface SessionState {
   isLoading: boolean;
   setSession: (data: { user: User | null; session: Session | null }) => void;
   signIn: (email: string, password: string) => Promise<void>;
-  signInWithGoogle: () => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -25,13 +24,6 @@ export const useSessionStore = create<SessionState>((set) => ({
     });
     if (error) throw error;
     set({ user: data.user, session: data.session, isLoading: false });
-  },
-  signInWithGoogle: async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      redirectTo: 'tracemap://callback',
-    });
-    if (error) throw error;
   },
   signUp: async (email, password) => {
     const { data, error } = await supabase.auth.signUp({
