@@ -46,9 +46,6 @@ export default function RootLayout() {
           
           {/* Activity detail - nested under activity folder */}
           <Stack.Screen name="activity" options={{ headerShown: false }} />
-          
-          {/* Debug screen */}
-          <Stack.Screen name="debug" options={{ headerShown: false }} />
         </Stack>
       </SafeAreaProvider>
     </ToastProvider>
