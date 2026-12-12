@@ -113,6 +113,7 @@ export default function RecordScreen() {
       const title = activityName.trim() || `${selectedType.charAt(0).toUpperCase() + selectedType.slice(1)} - ${new Date().toLocaleDateString()}`;
       
       const activity = {
+        title,
         trace: {
           type: 'LineString' as const,
           coordinates: session.points.map((p) => [p.lng, p.lat, p.altitude_m]),
