@@ -8,6 +8,10 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      # Valeurs factices : la CI ne doit pas toucher au vrai projet Supabase.
+      EXPO_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

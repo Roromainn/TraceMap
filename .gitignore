@@ -11,8 +11,10 @@ dist/
 target/
 
 # Environment variables
+.env
 .env.local
 .env.*
+!.env.example
 
 # IDE files
 .vscode/

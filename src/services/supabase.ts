@@ -1,9 +1,16 @@
 import { createClient } from '@supabase/supabase-js';
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 
-// Supabase Cloud URL
-const SUPABASE_URL = ' https://uavoefrjoxbfysiftwul.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVhdm9lZnJqb3hiZnlzaWZ0d3VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5Mjc3NzUsImV4cCI6MjA4OTUwMzc3NX0.K-9Uu5e8VkSjuQe4f32GNtYcCFsqp3asmHugMMf1FiE';
+// Valeurs lues depuis .env (voir .env.example), jamais écrites dans le code.
+const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
+const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim();
+
+if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  throw new Error(
+    'Configuration Supabase manquante : copiez .env.example vers .env et renseignez les valeurs.'
+  );
+}
 
 // Custom storage using Expo SecureStore (tokens chiffrés sur l'appareil)
 const expoStorage = {
@@ -20,7 +27,8 @@ const expoStorage = {
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
-    storage: expoStorage,
+    // SecureStore n'existe pas sur le web : Supabase utilise alors localStorage.
+    storage: Platform.OS === 'web' ? undefined : expoStorage,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
