@@ -40,16 +40,6 @@ export function HREvolutionChart({ points }: HREvolutionChartProps) {
   const maxHR = Math.max(...hrPoints.map((p) => p.heart_rate));
   const avgHR = Math.round(hrPoints.reduce((s, p) => s + p.heart_rate, 0) / hrPoints.length);
 
-  // Zones de couleur pour le gradient
-  const getHRColor = (hr: number) => {
-    const pct = hr / 200; // Assume max HR ~200
-    if (pct < 0.6) return colors.hrZone1;
-    if (pct < 0.7) return colors.hrZone2;
-    if (pct < 0.8) return colors.hrZone3;
-    if (pct < 0.9) return colors.hrZone4;
-    return colors.hrZone5;
-  };
-
   return (
     <View
       style={styles.container}

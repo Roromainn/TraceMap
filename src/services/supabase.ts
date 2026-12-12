@@ -2,21 +2,18 @@ import { createClient } from '@supabase/supabase-js';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { chunkedStorage } from '../utils/chunkedStorage';
+import { supabaseConfig } from '../utils/supabaseConfig';
 
 // Valeurs lues depuis .env (voir .env.example), jamais écrites dans le code.
-const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
-const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim();
-
-if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-  throw new Error(
-    'Configuration Supabase manquante : copiez .env.example vers .env et renseignez les valeurs.'
-  );
-}
+const { url, anonKey } = supabaseConfig(
+  process.env.EXPO_PUBLIC_SUPABASE_URL,
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY
+);
 
 // Jetons chiffrés sur l'appareil (SecureStore), découpés si nécessaire.
 const expoStorage = chunkedStorage(SecureStore);
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+export const supabase = createClient(url, anonKey, {
   auth: {
     // SecureStore n'existe pas sur le web : Supabase utilise alors localStorage.
     storage: Platform.OS === 'web' ? undefined : expoStorage,
