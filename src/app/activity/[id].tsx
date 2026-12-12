@@ -222,11 +222,11 @@ export default function ActivityDetailScreen() {
                     </Text>
                     {isFastest && <Text style={styles.fastestLabel}>Fastest</Text>}
                   </View>
-                  <Text style={styles.splitElev}>
+                  <Text style={[styles.splitElev, isFastest && styles.splitValueFastest]}>
                     {elevation > 0 ? '+' : ''}
                     {elevation}m
                   </Text>
-                  <Text style={styles.splitHR}>{split.avg_hr ?? '-'}</Text>
+                  <Text style={[styles.splitHR, isFastest && styles.splitValueFastest]}>{split.avg_hr ?? '-'}</Text>
                 </View>
               );
             })}
@@ -462,6 +462,9 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginTop: 2,
+  },
+  splitValueFastest: {
+    color: colors.onPrimary,
   },
   splitElev: {
     fontSize: 13,
