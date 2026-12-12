@@ -3,6 +3,7 @@ import { View, Text, TextInput, StyleSheet, Alert, TouchableOpacity } from 'reac
 import { Link } from 'expo-router';
 import { useSessionStore } from '../../stores/sessionStore';
 import { colors } from '../../utils/colors';
+import { errorMessage } from '../../utils/errors';
 
 export default function SignUpScreen() {
   const [email, setEmail] = useState('');
@@ -16,7 +17,7 @@ export default function SignUpScreen() {
         Alert.alert('Check your email', 'Confirm your address, then sign in.');
       }
     } catch (error: any) {
-      Alert.alert('Sign Up Error', error.message);
+      Alert.alert('Sign Up Error', errorMessage(error));
     }
   };
 

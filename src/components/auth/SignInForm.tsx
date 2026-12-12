@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, TextInput, StyleSheet, Alert, TouchableOpacity, Text } from 'react-native';
 import { useSessionStore } from '../../stores/sessionStore';
 import { colors } from '../../utils/colors';
+import { errorMessage } from '../../utils/errors';
 
 export function SignInForm() {
   const [email, setEmail] = useState('');
@@ -12,7 +13,7 @@ export function SignInForm() {
     try {
       await signIn(email, password);
     } catch (error: any) {
-      Alert.alert('Sign In Error', error.message);
+      Alert.alert('Sign In Error', errorMessage(error));
     }
   };
 
