@@ -38,15 +38,10 @@ class GPSTrackingService {
 
   async requestPermissions(): Promise<boolean> {
     try {
-      const { status: foregroundStatus } = await Location.requestForegroundPermissionsAsync();
-      
-      if (foregroundStatus !== 'granted') {
-        return false;
-      }
-
-      const { status: backgroundStatus } = await Location.requestBackgroundPermissionsAsync();
-      
-      return backgroundStatus === 'granted';
+      // Le suivi actuel (watchPositionAsync) ne fonctionne qu'au premier plan :
+      // exiger l'autorisation d'arrière-plan bloquait le démarrage.
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      return status === 'granted';
     } catch (error) {
       console.error('[GPSTracking] Permission error:', error);
       return false;
@@ -117,7 +112,7 @@ class GPSTrackingService {
       );
 
       // Filter GPS noise (< 2m)
-      if (distance < 0.002) return;
+      if (distance < 2) return;
 
       this.session.totalDistance += distance;
 

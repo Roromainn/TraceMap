@@ -1,9 +1,39 @@
-import React from 'react';
-import { Stack } from 'expo-router';
+import React, { useEffect } from 'react';
+import { Stack, useRootNavigationState, useRouter, useSegments } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastProvider } from '../contexts/ToastContext';
+import { supabase } from '../services/supabase';
+import { useSessionStore } from '../stores/sessionStore';
+
+/** Restaure la session Supabase et redirige selon l'état de connexion. */
+function useAuthGate() {
+  const { user, isLoading, setSession } = useSessionStore();
+  const segments = useSegments();
+  const router = useRouter();
+  const navigationReady = !!useRootNavigationState()?.key;
+
+  useEffect(() => {
+    // Émet INITIAL_SESSION à l'abonnement, puis chaque connexion/déconnexion.
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession({ user: session?.user ?? null, session });
+    });
+    return () => data.subscription.unsubscribe();
+  }, [setSession]);
+
+  useEffect(() => {
+    if (isLoading || !navigationReady) return;
+    const inAuthGroup = segments[0] === '(auth)';
+    if (!user && !inAuthGroup) {
+      router.replace('/(auth)/sign-in');
+    } else if (user && inAuthGroup) {
+      router.replace('/(tabs)');
+    }
+  }, [user, isLoading, navigationReady, segments, router]);
+}
 
 export default function RootLayout() {
+  useAuthGate();
+
   return (
     <ToastProvider>
       <SafeAreaProvider>

@@ -56,7 +56,7 @@ export default function ProfileScreen() {
           onPress: async () => {
             dispatch({ type: 'RESET' });
             await signOut();
-            router.replace('/(auth)');
+            router.replace('/(auth)/sign-in');
           },
         },
       ]

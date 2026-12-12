@@ -36,7 +36,7 @@ export default function SettingsScreen() {
             try {
               await signOut();
               showSuccess('Déconnecté avec succès');
-              router.replace('/(auth)');
+              router.replace('/(auth)/sign-in');
             } catch (error: any) {
               showError(error.message);
             }

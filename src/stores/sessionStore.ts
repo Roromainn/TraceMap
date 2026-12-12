@@ -39,7 +39,10 @@ export const useSessionStore = create<SessionState>((set) => ({
       password,
     });
     if (error) throw error;
-    set({ user: data.user, session: data.session, isLoading: false });
+    // Sans session, l'e-mail doit d'abord être confirmé : on reste déconnecté.
+    if (data.session) {
+      set({ user: data.user, session: data.session, isLoading: false });
+    }
   },
   signOut: async () => {
     const { error } = await supabase.auth.signOut();

@@ -5,13 +5,14 @@ import { useMapStore } from '../../stores/mapStore';
 import { useToast } from '../../contexts/ToastContext';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
+import { ImportButton } from '../../components/ui/ImportButton';
+import { parseGPX } from '../../services/gpxParser';
 import ActivityFilters, { ActivityType, TimePeriod } from '../../components/activity/ActivityFilters';
 
 export default function FeedScreen() {
-  const { activities, setSelectedActivity, refresh } = useMapStore();
+  const { activities, setSelectedActivity, refresh, addActivity } = useMapStore();
   const router = useRouter();
-  const { showInfo } = useToast();
-  const [showImportModal, setShowImportModal] = useState(false);
+  const { showInfo, showSuccess, showError } = useToast();
   const [showFiltersModal, setShowFiltersModal] = useState(false);
   const [selectedType, setSelectedType] = useState<ActivityType>("all");
   const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>("all");
@@ -29,6 +30,20 @@ export default function FeedScreen() {
 
   const handleAddPress = () => {
     router.push('/(tabs)/record');
+  };
+
+  const handleFileSelected = async (content: string, fileName: string, error?: string) => {
+    if (error) {
+      showError(error);
+      return;
+    }
+    try {
+      const activity = await parseGPX(content);
+      await addActivity(activity, fileName.replace(/\.gpx$/i, ''), content);
+      showSuccess('Activité importée');
+    } catch (e: any) {
+      showError(e.message || "Échec de l'import GPX");
+    }
   };
 
   const formatDistance = (meters: number) => (meters / 1000).toFixed(2) + ' km';
@@ -82,14 +97,16 @@ export default function FeedScreen() {
         </View>
         <Text style={styles.emptyTitle}>No activities yet</Text>
         <Text style={styles.emptySubtitle}>
-          Import a GPX file to start tracking{'\n'}your adventures
+          Import a GPX file or record your first{'\n'}activity
         </Text>
         <TouchableOpacity
+          testID="fab-add"
           style={styles.emptyButton}
-          onPress={() => router.push('/(tabs)')}
+          onPress={handleAddPress}
         >
-          <Text style={styles.emptyButtonText}>→ Go to Map</Text>
+          <Text style={styles.emptyButtonText}>Record an activity</Text>
         </TouchableOpacity>
+        <ImportButton onFileSelected={handleFileSelected} />
       </View>
     );
   }
@@ -190,6 +207,8 @@ export default function FeedScreen() {
         }
       />
 
+      <ImportButton onFileSelected={handleFileSelected} style={styles.importButton} />
+
       {/* Floating Action Button */}
     <TouchableOpacity 
       testID="fab-add"
@@ -204,6 +223,10 @@ export default function FeedScreen() {
 }
 
 const styles = StyleSheet.create({
+  importButton: {
+    left: 20,
+    right: undefined,
+  },
   container: {
     flex: 1,
     backgroundColor: colors.surface,

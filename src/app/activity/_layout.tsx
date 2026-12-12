@@ -5,6 +5,7 @@ export default function ActivityLayout() {
     <Stack
       screenOptions={{
         headerShown: true,
+        title: 'Activité',
         headerBackTitle: 'Retour',
         headerStyle: {
           backgroundColor: '#ffffff',

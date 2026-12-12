@@ -17,6 +17,12 @@ interface RecordingState {
   resetTimer: () => void;
 }
 
+/** Copie de la session GPS en cours, pour que l'écran suive distance et tracé. */
+function liveSession(): TrackingSession | null {
+  const session = gpsTrackingService.getSession();
+  return session ? { ...session, points: [...session.points] } : null;
+}
+
 export const useRecordingStore = create<RecordingState>((set, get) => ({
   status: 'idle',
   activityType: null,
@@ -32,12 +38,14 @@ export const useRecordingStore = create<RecordingState>((set, get) => ({
         status: 'tracking',
         activityType,
         elapsedSeconds: 0,
+        session: liveSession(),
       });
 
       // Start timer
       const interval = setInterval(() => {
         set((state) => ({
           elapsedSeconds: state.elapsedSeconds + 1,
+          session: liveSession(),
         }));
       }, 1000);
 
@@ -68,6 +76,7 @@ export const useRecordingStore = create<RecordingState>((set, get) => ({
     const interval = setInterval(() => {
       set((state) => ({
         elapsedSeconds: state.elapsedSeconds + 1,
+        session: liveSession(),
       }));
     }, 1000);
 

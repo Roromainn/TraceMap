@@ -1,5 +1,7 @@
 // KINETIC Design System - Inspired by Strava
 export const colors = {
+  white: '#FFFFFF',
+  surfaceContainerLowest: '#FFFFFF',
   // Primary - Orange Strava
   primary: '#a93000',
   primaryFixed: '#ff784e',

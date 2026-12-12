@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, StyleProp, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import { colors } from '../../utils/colors';
@@ -7,9 +7,10 @@ import { colors } from '../../utils/colors';
 interface ImportButtonProps {
   onFileSelected: (content: string, fileName: string, error?: string) => void;
   disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
 }
 
-export function ImportButton({ onFileSelected, disabled }: ImportButtonProps) {
+export function ImportButton({ onFileSelected, disabled, style }: ImportButtonProps) {
   const [isImporting, setIsImporting] = useState(false);
 
   const handleImport = async () => {
@@ -57,7 +58,7 @@ export function ImportButton({ onFileSelected, disabled }: ImportButtonProps) {
 
   return (
     <TouchableOpacity
-      style={[styles.button, disabled && styles.buttonDisabled]}
+      style={[styles.button, disabled && styles.buttonDisabled, style]}
       onPress={handleImport}
       disabled={isImporting || disabled}
       activeOpacity={0.8}

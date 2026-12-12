@@ -4,6 +4,7 @@ import { Tabs } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
 import { useMapStore } from '../../stores/mapStore';
+import { useSessionStore } from '../../stores/sessionStore';
 
 function KINETICTabBar({ state, descriptors, navigation }: any) {
   return (
@@ -19,9 +20,6 @@ function KINETICTabBar({ state, descriptors, navigation }: any) {
             key={route.key}
             style={styles.tabItem}
             onPress={() => {
-              if (route.name === 'record') {
-                return;
-              }
               navigation.navigate(route.name);
             }}
             activeOpacity={0.7}
@@ -45,12 +43,15 @@ function KINETICTabBar({ state, descriptors, navigation }: any) {
 export default function TabsLayout() {
   const { loadActivities } = useMapStore();
 
+  const userId = useSessionStore((state) => state.user?.id);
+
+  // Recharge à chaque changement d'utilisateur (connexion, déconnexion).
   useEffect(() => {
     loadActivities();
-  }, []);
+  }, [userId]);
 
   return (
-    <Tabs tabBar={(props) => <KINETICTabBar {...props} />}>
+    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <KINETICTabBar {...props} />}>
       <Tabs.Screen
         name="index"
         options={{

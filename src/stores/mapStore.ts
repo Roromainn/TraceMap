@@ -97,8 +97,11 @@ export const useMapStore = create<MapState>((set, get) => ({
         return supabaseId;
       } catch (error: any) {
         console.error('[MapStore] Failed to save activity:', error);
-        alert(`Erreur sauvegarde: ${error.message}`);
-        set({ isLoading: false });
+        set((state) => ({
+          activities: state.activities.filter((a) => a.id !== id),
+          selectedActivityId: null,
+          isLoading: false,
+        }));
         throw error;
       }
     } else {

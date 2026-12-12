@@ -156,7 +156,7 @@ export async function parseGPX(gpxContent: string): Promise<ParsedActivity> {
     stats: {
       distance_m: totalDistance,
       elevation_m: elevationGain,
-      duration_s: activeDuration, // Use active duration instead of total elapsed time
+      duration_s: Math.round(activeDuration), // Use active duration instead of total elapsed time
       avg_speed_ms: avgSpeed,
       avg_hr: avgHr,
       started_at: points[0]?.timestamp || new Date(),

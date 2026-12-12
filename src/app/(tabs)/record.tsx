@@ -20,7 +20,7 @@ const ACTIVITY_TYPES = [
 export default function RecordScreen() {
   const router = useRouter();
   const { showSuccess, showError } = useToast();
-  const { addActivity } = useMapStore();
+  const { refresh } = useMapStore();
   
   const {
     status,
@@ -57,7 +57,7 @@ export default function RecordScreen() {
   const distanceKm = stats ? (stats.distance / 1000).toFixed(2) : '0.00';
   const elevationM = stats ? stats.elevation.toFixed(0) : '0';
   
-  const pace = stats && elapsedSeconds > 0 && stats.distance > 0
+  const pace = stats && elapsedSeconds > 0 && stats.distance >= 20
     ? (elapsedSeconds / (stats.distance / 1000)) / 60
     : 0;
   const paceMin = Math.floor(pace);
@@ -130,6 +130,7 @@ export default function RecordScreen() {
       };
 
       await createActivity(activity, 'recording');
+      await refresh();
       showSuccess('Activity saved successfully!');
       setShowSummary(false);
       cancelRecording();
@@ -295,7 +296,7 @@ export default function RecordScreen() {
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Activity Summary</Text>
-              <TouchableOpacity onPress={() => setShowSummary(false)}>
+              <TouchableOpacity onPress={handleDiscard}>
                 <MaterialIcons name="close" size={24} color={colors.onSurface} />
               </TouchableOpacity>
             </View>
@@ -368,12 +369,12 @@ const styles = StyleSheet.create({
   title: { fontSize: 32, fontFamily: 'Lexend', fontWeight: '900', color: colors.onSurface, marginBottom: 8 },
   subtitle: { fontSize: 16, fontFamily: 'Lexend', fontWeight: '500', color: colors.onSurfaceVariant, marginBottom: 32 },
   typeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginBottom: 32 },
-  typeOption: { width: '48%', backgroundColor: colors.surfaceContainerLow, borderRadius: 20, padding: 24, alignItems: 'center', gap: 12, borderWidth: 3, borderColor: 'transparent' },
+  typeOption: { width: '47%', backgroundColor: colors.surfaceContainerLow, borderRadius: 20, padding: 24, alignItems: 'center', gap: 12, borderWidth: 3, borderColor: 'transparent' },
   typeOptionSelected: { backgroundColor: colors.primaryContainer },
   typeLabel: { fontSize: 15, fontFamily: 'Lexend', fontWeight: '700', color: colors.onSurfaceVariant },
   startButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, paddingVertical: 20, borderRadius: 28, shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.15, shadowRadius: 16, elevation: 6 },
   startButtonText: { fontSize: 18, fontFamily: 'Lexend', fontWeight: '800', color: colors.white },
-  mapContainer: { height: 200, width: '100%', backgroundColor: colors.surfaceContainerLow },
+  mapContainer: { flex: 1, minHeight: 80, width: '100%', backgroundColor: colors.surfaceContainerLow },
   mapPlaceholder: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.surfaceContainerHigh },
   mapPlaceholderText: { fontSize: 14, fontFamily: 'Lexend', fontWeight: '600', color: colors.outline, marginTop: 8 },
   timerContainer: { alignItems: 'center', paddingVertical: 24, backgroundColor: colors.white },
@@ -386,7 +387,7 @@ const styles = StyleSheet.create({
   statusContainer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 16 },
   statusDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary },
   statusText: { fontSize: 13, fontFamily: 'Lexend', fontWeight: '600', color: colors.onSurfaceVariant },
-  controls: { flexDirection: 'row', justifyContent: 'center', gap: 32, padding: 32 },
+  controls: { flexDirection: 'row', justifyContent: 'center', gap: 32, padding: 20 },
   controlButton: { width: 72, height: 72, borderRadius: 36, justifyContent: 'center', alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 8, elevation: 4 },
   pauseButton: { backgroundColor: colors.primary },
   resumeButton: { backgroundColor: colors.primary },
