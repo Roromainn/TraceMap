@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
+import { speedAt } from '../../utils/activityAnalysis';
 
 interface ReplayPlayerProps {
   points: Array<{
@@ -118,6 +119,7 @@ export default function ReplayPlayer({ points, onPositionChange }: ReplayPlayerP
   };
 
   const currentPoint = points[currentIndex];
+  const currentSpeed = speedAt(points, currentIndex);
 
   return (
     <View style={styles.container}>
@@ -138,7 +140,7 @@ export default function ReplayPlayer({ points, onPositionChange }: ReplayPlayerP
           <View style={styles.statItem}>
             <MaterialIcons name="speed" size={16} color={colors.primary} />
             <Text style={styles.statValue}>
-              {currentPoint.speed_ms > 0 ? (currentPoint.speed_ms * 3.6).toFixed(1) : '--'} km/h
+              {currentSpeed === null ? '--' : (currentSpeed * 3.6).toFixed(1)} km/h
             </Text>
           </View>
           {currentPoint.heart_rate && (

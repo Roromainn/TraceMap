@@ -1,4 +1,4 @@
-import { computeSplits, timeInZones } from '../utils/activityAnalysis';
+import { computeSplits, speedAt, timeInZones } from '../utils/activityAnalysis';
 
 // Un point toutes les 5 s, environ 25 m plus au nord à chaque fois.
 const points = Array.from({ length: 101 }, (_, i) => ({
@@ -37,5 +37,22 @@ describe('computeSplits', () => {
   it('returns nothing without enough points', () => {
     expect(computeSplits([])).toEqual([]);
     expect(computeSplits([points[0]])).toEqual([]);
+  });
+});
+
+describe('speedAt', () => {
+  const withSpeed = points.map((p, i) => ({ ...p, speed_ms: i === 0 ? 0 : 5 }));
+
+  it('gives the first point the speed of the first segment', () => {
+    expect(speedAt(withSpeed, 0)).toBe(5);
+  });
+
+  it('derives the speed from positions when none was recorded', () => {
+    const still = points.map((p) => ({ ...p, speed_ms: 0 }));
+    expect(speedAt(still, 10)).toBeCloseTo(5, 0);
+  });
+
+  it('returns null without a segment', () => {
+    expect(speedAt([withSpeed[0]], 0)).toBeNull();
   });
 });

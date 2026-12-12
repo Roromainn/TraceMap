@@ -34,6 +34,24 @@ export function timeInZones(
   return seconds;
 }
 
+/**
+ * Vitesse (m/s) au point donné. Le premier point n'a pas de segment précédent :
+ * il prend la vitesse du suivant. Sans vitesse enregistrée, on la déduit des positions.
+ */
+export function speedAt(
+  points: Array<Pick<AnalysisPoint, 'lat' | 'lng' | 'timestamp'> & { speed_ms: number }>,
+  index: number
+): number | null {
+  const i = Math.max(index, 1);
+  if (i >= points.length) return null;
+  const prev = points[i - 1];
+  const point = points[i];
+  if (point.speed_ms > 0) return point.speed_ms;
+  const dt = (point.timestamp.getTime() - prev.timestamp.getTime()) / 1000;
+  if (dt <= 0 || dt > MAX_GAP_S) return 0;
+  return calculateDistance(prev.lat, prev.lng, point.lat, point.lng) / dt;
+}
+
 export interface Split {
   index: number;
   distance_m: number;
