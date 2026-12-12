@@ -1,5 +1,7 @@
 module.exports = {
   preset: 'jest-expo',
+  // Le premier rendu d'un fichier dépasse 5 s sur la machine de CI.
+  testTimeout: 30000,
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
   testMatch: ['**/*.test.ts', '**/*.test.tsx'],
   setupFiles: ['<rootDir>/jest.setup.js'],
