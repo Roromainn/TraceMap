@@ -1,5 +1,5 @@
 -- TraceMap : schéma et sécurité (RLS).
--- À exécuter dans Supabase > SQL Editor. Réexécutable : ne supprime aucune donnée.
+-- Appliqué par `npm run db`. Réexécutable : ne supprime aucune donnée.
 
 create table if not exists public.activities (
   id            uuid primary key default gen_random_uuid(),

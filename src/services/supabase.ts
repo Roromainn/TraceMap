@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
+import { chunkedStorage } from '../utils/chunkedStorage';
 
 // Valeurs lues depuis .env (voir .env.example), jamais écrites dans le code.
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
@@ -12,18 +13,8 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   );
 }
 
-// Custom storage using Expo SecureStore (tokens chiffrés sur l'appareil)
-const expoStorage = {
-  getItem: async (key: string) => {
-    return await SecureStore.getItemAsync(key);
-  },
-  setItem: async (key: string, value: string) => {
-    await SecureStore.setItemAsync(key, value);
-  },
-  removeItem: async (key: string) => {
-    await SecureStore.deleteItemAsync(key);
-  },
-};
+// Jetons chiffrés sur l'appareil (SecureStore), découpés si nécessaire.
+const expoStorage = chunkedStorage(SecureStore);
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
