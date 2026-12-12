@@ -115,15 +115,8 @@ export default function FeedScreen() {
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <TouchableOpacity>
-            <MaterialIcons name="menu" size={24} color={colors.onSurfaceVariant} />
-          </TouchableOpacity>
-          <Text style={styles.logo}>KINETIC</Text>
-        </View>
-        <TouchableOpacity>
-          <MaterialIcons name="notifications-none" size={24} color={colors.onSurfaceVariant} />
-        </TouchableOpacity>
+        <Text style={styles.logo}>KINETIC</Text>
+        <ImportButton onFileSelected={handleFileSelected} style={styles.importButton} />
       </View>
 
       <FlatList
@@ -189,13 +182,13 @@ export default function FeedScreen() {
         }
         ListHeaderComponent={
           <View style={styles.statsSection}>
-            <Text style={styles.statsTitle}>Weekly Performance</Text>
+            <Text style={styles.statsTitle}>All time</Text>
             <Text style={styles.statsSubtitle}>Activity Feed</Text>
             <View style={styles.bentoStats}>
               <View style={styles.bentoCard}>
                 <MaterialIcons name="speed" size={24} color={colors.primary} style={{ marginBottom: 12 }} />
                 <Text style={styles.bentoValue}>{totalDistance > 0 ? (totalDistance / activities.length / 1000).toFixed(1) : '0'}</Text>
-                <Text style={styles.bentoLabel}>Avg Pace (km)</Text>
+                <Text style={styles.bentoLabel}>Avg distance (km)</Text>
               </View>
               <View style={styles.bentoCard}>
                 <MaterialIcons name="flag" size={24} color={colors.primary} style={{ marginBottom: 12 }} />
@@ -206,8 +199,6 @@ export default function FeedScreen() {
           </View>
         }
       />
-
-      <ImportButton onFileSelected={handleFileSelected} style={styles.importButton} />
 
       {/* Floating Action Button */}
     <TouchableOpacity 
@@ -224,8 +215,11 @@ export default function FeedScreen() {
 
 const styles = StyleSheet.create({
   importButton: {
-    left: 20,
-    right: undefined,
+    position: 'relative',
+    bottom: 0,
+    right: 0,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
   },
   container: {
     flex: 1,
@@ -241,11 +235,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderBottomWidth: 1,
     borderBottomColor: colors.outlineVariant,
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
   },
   logo: {
     fontSize: 24,

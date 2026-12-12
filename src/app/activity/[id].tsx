@@ -12,7 +12,6 @@ import { computeSplits } from '../../utils/activityAnalysis';
 import ReplayPlayer from '../../components/activity/ReplayPlayer';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
-import { LineString } from 'geojson';
 
 export default function ActivityDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -86,50 +85,6 @@ export default function ActivityDetailScreen() {
     );
   }
 
-  // Create map trace
-  const trace: LineString = {
-    type: 'LineString',
-    coordinates: activity.points.map((p: any) => [p.lng, p.lat, p.altitude_m]),
-  };
-
-  // Calculate bounds
-  const lngs = activity.points.map((p: any) => p.lng);
-  const lats = activity.points.map((p: any) => p.lat);
-  const minLng = Math.min(...lngs);
-  const maxLng = Math.max(...lngs);
-  const minLat = Math.min(...lats);
-  const maxLat = Math.max(...lats);
-  const padding = 0.005;
-
-  const bounds = {
-    ne: [maxLng + padding, maxLat + padding] as [number, number],
-    sw: [minLng - padding, minLat - padding] as [number, number],
-  };
-
-  const startedAt = activity.stats.started_at.toLocaleDateString('fr-FR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-
-  const formatDuration = (seconds: number) => {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = seconds % 60;
-    return h > 0
-      ? `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
-      : `${m}:${s.toString().padStart(2, '0')}`;
-  };
-
-  const formatPace = (ms: number) => {
-    if (ms <= 0) return '--:--';
-    const minPerKm = 1000 / (ms * 60);
-    const min = Math.floor(minPerKm);
-    const sec = Math.floor((minPerKm - min) * 60);
-    return `${min}:${sec.toString().padStart(2, '0')}`;
-  };
-
   return (
     <ScrollView style={styles.container}>
       {/* Map */}
@@ -202,27 +157,6 @@ export default function ActivityDetailScreen() {
             </View>
           )}
         </>
-      )}
-
-      {/* Additional Stats */}
-      {activity && activity.stats && (
-        <View style={styles.additionalStats}>
-          <View style={styles.statBox}>
-            <MaterialIcons name="timer" size={24} color={colors.primary} />
-            <Text style={styles.statValue}>{formatDuration(activity.stats.duration_s)}</Text>
-            <Text style={styles.statLabel}>Duration</Text>
-          </View>
-          <View style={styles.statBox}>
-            <MaterialIcons name="speed" size={24} color={colors.primary} />
-            <Text style={styles.statValue}>{formatPace(activity.stats.avg_speed_ms)}</Text>
-            <Text style={styles.statLabel}>Pace</Text>
-          </View>
-          <View style={styles.statBox}>
-            <MaterialIcons name="trending-up" size={24} color={colors.primary} />
-            <Text style={styles.statValue}>{activity.stats.elevation_m?.toFixed(0) || 0}m</Text>
-            <Text style={styles.statLabel}>Elevation</Text>
-          </View>
-        </View>
       )}
 
       {/* Elevation Chart */}
