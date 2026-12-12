@@ -8,6 +8,7 @@ import { StatsBar } from '../../components/activity/StatsBar';
 import { ElevationChart } from '../../components/activity/ElevationChart';
 import { HRZonesChart } from '../../components/activity/HRZonesChart';
 import { HREvolutionChart } from '../../components/activity/HREvolutionChart';
+import { computeSplits } from '../../utils/activityAnalysis';
 import ReplayPlayer from '../../components/activity/ReplayPlayer';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
@@ -236,7 +237,7 @@ export default function ActivityDetailScreen() {
       {activity && activity.stats?.avg_hr && activity.points && activity.points.length > 0 && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>💓 Zones de fréquence cardiaque</Text>
-          <HRZonesChart points={activity.points} avgHeartRate={activity.stats.avg_hr} />
+          <HRZonesChart points={activity.points} />
         </View>
       )}
 
@@ -267,55 +268,34 @@ export default function ActivityDetailScreen() {
             <Text style={styles.splitHeaderLabel}>HR</Text>
           </View>
           <View style={styles.splitsList}>
-            {Array.from({ length: Math.min(5, Math.floor(activity.stats.distance_m / 1000) || 1) })
-              .map((_, i) => {
-                const splitPoints = activity.points.slice(i * 100, (i + 1) * 100);
-                const avgSpeed =
-                  splitPoints.length > 0
-                    ? splitPoints.reduce((sum: number, p: any) => sum + (p.speed_ms || 0), 0) /
-                      splitPoints.length
-                    : 0;
-                const paceMin = avgSpeed > 0 ? Math.floor(1000 / (avgSpeed * 60)) : 0;
-                const paceSec = avgSpeed > 0 ? Math.floor((1000 / (avgSpeed * 60) - paceMin) * 60) : 0;
-                const paceSeconds = paceMin * 60 + paceSec;
+            {computeSplits(activity.points).map((split, _, all) => {
+              // Le tronçon final, partiel, ne peut pas être « le plus rapide ».
+              const fullPaces = all.filter((s) => s.distance_m >= 1000).map((s) => s.pace_s);
+              const isFastest = split.distance_m >= 1000 && split.pace_s === Math.min(...fullPaces);
+              const paceTotal = Math.round(split.pace_s);
+              const elevation = Math.round(split.elevation_m);
 
-                return {
-                  index: i,
-                  paceSeconds,
-                  paceMin,
-                  paceSec,
-                  elev: i % 2 === 0 ? '+' : '-',
-                  elevValue: ((i + 1) * 5).toFixed(0),
-                  hr: 140 + i * 5,
-                };
-              })
-              .sort((a, b) => a.paceSeconds - b.paceSeconds)
-              .map((split, sortedIndex) => {
-                const isFastest = sortedIndex === 0;
-                const originalIndex = split.index;
-
-                return (
-                  <View
-                    key={originalIndex}
-                    style={[styles.splitRow, isFastest && styles.splitRowFastest]}
-                  >
-                    <Text style={[styles.splitIndex, isFastest && styles.splitIndexFastest]}>
-                      {originalIndex + 1}
+              return (
+                <View key={split.index} style={[styles.splitRow, isFastest && styles.splitRowFastest]}>
+                  <Text style={[styles.splitIndex, isFastest && styles.splitIndexFastest]}>
+                    {split.distance_m >= 1000 ? split.index + 1 : (split.distance_m / 1000).toFixed(2)}
+                  </Text>
+                  <View style={styles.splitPaceContainer}>
+                    <Text style={[styles.splitPace, isFastest && styles.splitPaceFastest]}>
+                      {paceTotal > 0
+                        ? `${Math.floor(paceTotal / 60)}:${(paceTotal % 60).toString().padStart(2, '0')}`
+                        : '--:--'}
                     </Text>
-                    <View style={styles.splitPaceContainer}>
-                      <Text style={[styles.splitPace, isFastest && styles.splitPaceFastest]}>
-                        {split.paceMin}:{split.paceSec.toString().padStart(2, '0')}
-                      </Text>
-                      {isFastest && <Text style={styles.fastestLabel}>Fastest</Text>}
-                    </View>
-                    <Text style={styles.splitElev}>
-                      {split.elev}
-                      {split.elevValue}m
-                    </Text>
-                    <Text style={styles.splitHR}>{split.hr}</Text>
+                    {isFastest && <Text style={styles.fastestLabel}>Fastest</Text>}
                   </View>
-                );
-              })}
+                  <Text style={styles.splitElev}>
+                    {elevation > 0 ? '+' : ''}
+                    {elevation}m
+                  </Text>
+                  <Text style={styles.splitHR}>{split.avg_hr ?? '-'}</Text>
+                </View>
+              );
+            })}
           </View>
         </View>
       )}

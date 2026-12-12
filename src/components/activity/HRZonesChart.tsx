@@ -2,9 +2,10 @@ import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { VictoryBar, VictoryChart, VictoryAxis } from 'victory-native';
 import { colors } from '../../utils/colors';
+import { timeInZones } from '../../utils/activityAnalysis';
 
 interface HRZonesChartProps {
-  points: Array<{ heart_rate: number | null }>;
+  points: Array<{ heart_rate: number | null; timestamp: Date }>;
   maxHR?: number; // BPM max théorique (défaut 190)
 }
 
@@ -24,18 +25,14 @@ export function HRZonesChart({ points, maxHR = 190 }: HRZonesChartProps) {
   );
 
   const zoneData = useMemo(() => {
-    return HR_ZONES.map((zone) => {
-      const count = hrPoints.filter((p) => {
-        const pct = p.heart_rate / maxHR;
-        return pct >= zone.min && pct < zone.max;
-      }).length;
-      // Convertir en minutes (on suppose 1 point ≈ 1 seconde en moyenne)
-      const minutes = Math.round(count / 60);
-      return { x: zone.label, y: minutes, color: zone.color, zone: zone.zone };
-    });
-  }, [hrPoints, maxHR]);
-
-  const totalMinutes = zoneData.reduce((s, d) => s + d.y, 0);
+    const seconds = timeInZones(points, HR_ZONES, maxHR);
+    return HR_ZONES.map((zone, i) => ({
+      x: zone.label,
+      y: Math.round(seconds[i] / 6) / 10, // minutes, au dixième
+      color: zone.color,
+      zone: zone.zone,
+    }));
+  }, [points, maxHR]);
 
   if (hrPoints.length === 0) {
     return (
