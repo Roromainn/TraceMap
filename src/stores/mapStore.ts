@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { ParsedActivity } from '../services/gpxParser';
-import { createActivityFromGPX, getCurrentUser } from '../services/activities';
+import { createActivityFromGPX, getActivities, getCurrentUser } from '../services/activities';
 
 interface StoredActivity extends ParsedActivity {
   id: string;
@@ -126,8 +126,7 @@ export const useMapStore = create<MapState>((set, get) => ({
     set({ isLoading: true });
     
     try {
-      const { getActivities } = await import('../services/activities');
-      const activities = await getActivities(user.id);
+      const activities = await getActivities();
 
       console.log('[MapStore] Loaded', activities.length, 'activities from Supabase');
       if (activities.length > 0) {

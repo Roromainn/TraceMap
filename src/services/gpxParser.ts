@@ -73,9 +73,7 @@ export async function parseGPX(gpxContent: string): Promise<ParsedActivity> {
     ignoreAttributes: false,
     attributeNamePrefix: '@_',
     isArray: (name) => name === 'trkpt' || name === 'trkseg',
-    // XXE Protection - CRITICAL for security
-    allowExternalEntities: false,
-    ignoreExternalEntities: true,
+    // fast-xml-parser ne résout jamais les entités externes (pas de risque XXE).
   });
 
   const result = parser.parse(gpxContent);

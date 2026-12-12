@@ -77,8 +77,6 @@ class GPSTrackingService {
         accuracy: Location.Accuracy.High,
         timeInterval: 3000, // 3 seconds
         distanceInterval: 0, // Don't filter by distance
-        showsBackgroundLocationIndicator: true,
-        allowsBackgroundLocationUpdates: true,
       },
       (location) => {
         if (this.session?.isPaused) return;
