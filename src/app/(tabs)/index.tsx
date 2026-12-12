@@ -5,6 +5,7 @@ import { useMapStore } from '../../stores/mapStore';
 import { useToast } from '../../contexts/ToastContext';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
+import { formatSpeed } from '../../utils/units';
 import { ImportButton } from '../../components/ui/ImportButton';
 import { parseGPX } from '../../services/gpxParser';
 import ActivityFilters, { ActivityType, TimePeriod } from '../../components/activity/ActivityFilters';
@@ -52,14 +53,6 @@ export default function FeedScreen() {
     const m = Math.floor((seconds % 3600) / 60);
     const s = seconds % 60;
     return h > 0 ? `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}` : `${m}:${s.toString().padStart(2, '0')}`;
-  };
-
-  const formatPace = (ms: number) => {
-    if (ms <= 0) return '--:--';
-    const minPerKm = 1000 / (ms * 60);
-    const min = Math.floor(minPerKm);
-    const sec = Math.floor((minPerKm - min) * 60);
-    return `${min}:${sec.toString().padStart(2, '0')}`;
   };
 
   const getActivityIcon = (type: string) => {
@@ -160,7 +153,7 @@ export default function FeedScreen() {
                 <Text style={styles.metricLabel}>Time</Text>
               </View>
               <View style={styles.metric}>
-                <Text style={styles.metricValue}>{formatPace(item.stats.avg_speed_ms)}</Text>
+                <Text style={styles.metricValue}>{formatSpeed(item.stats.avg_speed_ms, 'min_km')}</Text>
                 <Text style={styles.metricLabel}>Pace</Text>
               </View>
             </View>

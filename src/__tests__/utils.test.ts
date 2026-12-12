@@ -39,6 +39,11 @@ describe('units', () => {
     expect(speedAxisLabel(unit)).toBe(SPEED_UNIT_LABELS[unit]);
   });
 
+  it('never shows 60 seconds', () => {
+    expect(formatSpeed(1000 / 299.7, 'min_km')).toBe('5:00');
+    expect(formatSpeed(1609.34 / 479.6, 'min_mile')).toBe('8:00');
+  });
+
   it('shows a placeholder when not moving', () => {
     expect(formatSpeed(0, 'min_km')).toBe('--:--');
     expect(formatSpeed(0, 'min_mile')).toBe('--:--');

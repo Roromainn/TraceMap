@@ -11,23 +11,22 @@ export const SPEED_UNIT_LABELS: Record<SpeedUnit, string> = {
  * Formate une vitesse en m/s dans l'unité choisie.
  * min/km et min/mile retournent "5:30", km/h et mph retournent "10.8"
  */
+function minutesSeconds(totalSeconds: number): string {
+  const total = Math.round(totalSeconds);
+  return `${Math.floor(total / 60)}:${(total % 60).toString().padStart(2, '0')}`;
+}
+
 export function formatSpeed(speedMs: number, unit: SpeedUnit): string {
   if (speedMs <= 0) return unit === 'min_km' || unit === 'min_mile' ? '--:--' : '0.0';
 
   switch (unit) {
     case 'min_km': {
-      const secPerKm = 1000 / speedMs;
-      const min = Math.floor(secPerKm / 60);
-      const sec = Math.round(secPerKm % 60);
-      return `${min}:${sec.toString().padStart(2, '0')}`;
+      return minutesSeconds(1000 / speedMs);
     }
     case 'km_h':
       return (speedMs * 3.6).toFixed(1);
     case 'min_mile': {
-      const secPerMile = 1609.34 / speedMs;
-      const min = Math.floor(secPerMile / 60);
-      const sec = Math.round(secPerMile % 60);
-      return `${min}:${sec.toString().padStart(2, '0')}`;
+      return minutesSeconds(1609.34 / speedMs);
     }
     case 'mph':
       return (speedMs * 2.23694).toFixed(1);
