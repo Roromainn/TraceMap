@@ -67,6 +67,8 @@ export function speedAt(
 export interface Split {
   index: number;
   distance_m: number;
+  /** Dernier tronçon, plus court qu'un kilomètre. */
+  partial: boolean;
   /** Secondes par kilomètre. */
   pace_s: number;
   /** Variation d'altitude entre le début et la fin du tronçon. */
@@ -82,10 +84,11 @@ export function computeSplits(points: AnalysisPoint[]): Split[] {
   let startAltitude = points[0]?.altitude_m ?? 0;
   let splitPoints: AnalysisPoint[] = [];
 
-  const close = (endAltitude: number) => {
+  const close = (endAltitude: number, partial: boolean) => {
     splits.push({
       index: splits.length,
       distance_m: distance,
+      partial,
       pace_s: (duration / distance) * 1000,
       elevation_m: endAltitude - startAltitude,
       avg_hr: averageHeartRate(splitPoints),
@@ -103,10 +106,10 @@ export function computeSplits(points: AnalysisPoint[]): Split[] {
     distance += calculateDistance(prev.lat, prev.lng, point.lat, point.lng);
     if (dt > 0 && dt <= MAX_GAP_S) duration += dt;
     splitPoints.push(point);
-    if (distance >= 1000) close(point.altitude_m);
+    if (distance >= 1000) close(point.altitude_m, false);
   }
   // Un reliquat trop court donnerait une allure sans signification.
-  if (distance >= 100) close(points[points.length - 1].altitude_m);
+  if (distance >= 100) close(points[points.length - 1].altitude_m, true);
 
   return splits;
 }

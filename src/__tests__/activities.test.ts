@@ -54,6 +54,11 @@ describe('listActivities', () => {
     expect(calls.filter((c) => c.method === 'from')).toHaveLength(1);
   });
 
+  it('treats a row without type as "other"', async () => {
+    queueResults({ data: [{ ...row, type: null }] });
+    await expect(listActivities()).resolves.toMatchObject([{ stats: { type: 'other' } }]);
+  });
+
   it('handles no data and reports errors', async () => {
     queueResults({ data: null });
     await expect(listActivities()).resolves.toEqual([]);

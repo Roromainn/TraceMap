@@ -3,7 +3,6 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
 import { speedAt } from '../../utils/activityAnalysis';
-import { formatDuration } from '../../utils/format';
 import type { TrackPoint } from '../../utils/activity';
 
 interface ReplayPlayerProps {
@@ -90,7 +89,8 @@ export default function ReplayPlayer({ points }: ReplayPlayerProps) {
     if (points.length === 0) return '0:00';
     const point = points[index];
     const elapsed = (point.timestamp.getTime() - points[0].timestamp.getTime()) / 1000;
-    return formatDuration(elapsed);
+    // Toujours en minutes, même au-delà d'une heure.
+    return `${Math.floor(elapsed / 60)}:${Math.floor(elapsed % 60).toString().padStart(2, '0')}`;
   };
 
   const currentPoint = points[currentIndex];

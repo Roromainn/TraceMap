@@ -22,7 +22,6 @@ export function ImportButton({ onFileSelected, style }: ImportButtonProps) {
       });
 
       if (result.canceled || !result.assets?.[0]) {
-        setIsImporting(false);
         return;
       }
 
@@ -31,14 +30,12 @@ export function ImportButton({ onFileSelected, style }: ImportButtonProps) {
       // Vérification de l'extension .gpx
       if (!file.name.toLowerCase().endsWith('.gpx')) {
         onFileSelected('', file.name, 'Veuillez sélectionner un fichier .gpx');
-        setIsImporting(false);
         return;
       }
 
       // Check file size (50MB limit)
       if (file.size && file.size > 50 * 1024 * 1024) {
         onFileSelected('', file.name, 'Fichier trop volumineux. Maximum 50MB.');
-        setIsImporting(false);
         return;
       }
 
@@ -95,9 +92,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-  },
-  buttonDisabled: {
-    opacity: 0.6,
   },
   icon: {
     marginRight: 4,

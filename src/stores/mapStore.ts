@@ -10,6 +10,9 @@ interface MapState {
   getMonthlyDistance: () => number;
 }
 
+// Seule la dernière demande de chargement compte : les réponses peuvent arriver dans le désordre.
+let latestLoad = 0;
+
 export const useMapStore = create<MapState>((set, get) => ({
   activities: [],
 
@@ -23,12 +26,14 @@ export const useMapStore = create<MapState>((set, get) => ({
   },
 
   loadActivities: async () => {
+    const load = ++latestLoad;
+    let activities: ActivitySummary[] = [];
     try {
-      set({ activities: await listActivities() });
+      activities = await listActivities();
     } catch (error) {
       console.error('[MapStore] Failed to load activities:', error);
-      set({ activities: [] });
     }
+    if (load === latestLoad) set({ activities });
   },
 
   getMonthlyDistance: () => {

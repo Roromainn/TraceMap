@@ -55,29 +55,25 @@ export default function ActivityDetailScreen() {
     <ScrollView style={styles.container}>
       {/* Map */}
       <View style={styles.mapContainer} accessible accessibilityLabel="Carte du parcours">
-        {activity && activity.points && activity.points.length >= 2 ? (
+        {activity.points.length >= 2 ? (
           <TerrainMap points={activity.points} />
         ) : (
           <View style={styles.mapPlaceholder}>
             <MaterialIcons name="map" size={48} color={colors.outline} />
             <Text style={styles.mapPlaceholderText}>
-              {activity?.points && activity.points.length === 0 ? 'No GPS points' : 'GPS data not available'}
+              {activity.points.length === 0 ? 'No GPS points' : 'GPS data not available'}
             </Text>
           </View>
         )}
       </View>
 
       {/* Header Info */}
-      {activity && (
-        <>
           <View style={styles.headerInfo}>
             <Text style={styles.activityTitle} accessibilityRole="header">{activity.title || 'Untitled Activity'}</Text>
-            {activity.stats && (
-              <>
                 <View style={styles.dateRow}>
                   <MaterialIcons name="calendar-today" size={16} color={colors.onSurfaceVariant} />
                   <Text style={styles.dateText}>
-                    {activity.stats.started_at?.toLocaleDateString('fr-FR', {
+                    {activity.stats.started_at.toLocaleDateString('fr-FR', {
                       weekday: 'long',
                       day: 'numeric',
                       month: 'long',
@@ -91,12 +87,9 @@ export default function ActivityDetailScreen() {
                     <Text style={styles.hrText}>{activity.stats.avg_hr} bpm</Text>
                   </View>
                 )}
-              </>
-            )}
           </View>
 
           {/* Stats Bar */}
-          {activity.stats && (
             <View style={styles.statsSection}>
               <StatsBar
                 distance_m={activity.stats.distance_m}
@@ -105,12 +98,9 @@ export default function ActivityDetailScreen() {
                 avg_speed_ms={activity.stats.avg_speed_ms}
               />
             </View>
-          )}
-        </>
-      )}
 
       {/* Elevation Chart */}
-      {activity && activity.points && activity.points.length > 0 && (
+      {activity.points.length > 0 && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle} accessibilityRole="header">📈 Profil d'élévation</Text>
           <ElevationChart points={activity.points} />
@@ -118,7 +108,7 @@ export default function ActivityDetailScreen() {
       )}
 
       {/* Heart Rate Zones */}
-      {activity && activity.stats?.avg_hr && activity.points && activity.points.length > 0 && (
+      {activity.stats.avg_hr && activity.points.length > 0 && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle} accessibilityRole="header">💓 Zones de fréquence cardiaque</Text>
           <HRZonesChart points={activity.points} />
@@ -126,7 +116,7 @@ export default function ActivityDetailScreen() {
       )}
 
       {/* Heart Rate Evolution */}
-      {activity && activity.stats?.avg_hr && activity.points && activity.points.length > 0 && (
+      {activity.stats.avg_hr && activity.points.length > 0 && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle} accessibilityRole="header">📊 Évolution FC</Text>
           <HREvolutionChart points={activity.points} />
@@ -134,7 +124,7 @@ export default function ActivityDetailScreen() {
       )}
 
       {/* Replay Player */}
-      {activity && activity.points && activity.points.length > 0 && (
+      {activity.points.length > 0 && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle} accessibilityRole="header">🎬 Replay du parcours</Text>
           <ReplayPlayer points={activity.points} />
@@ -142,7 +132,7 @@ export default function ActivityDetailScreen() {
       )}
 
       {/* Splits Section */}
-      {activity && activity.stats && activity.points && activity.points.length > 0 && (
+      {activity.points.length > 0 && (
         <View style={styles.splitsSection}>
           <Text style={styles.sectionTitle} accessibilityRole="header">🏃 Km Splits</Text>
           <View style={styles.splitsHeader}>
@@ -154,8 +144,8 @@ export default function ActivityDetailScreen() {
           <View style={styles.splitsList}>
             {computeSplits(activity.points).map((split, _, all) => {
               // Le tronçon final, partiel, ne peut pas être « le plus rapide ».
-              const fullPaces = all.filter((s) => s.distance_m >= 1000).map((s) => s.pace_s);
-              const isFastest = split.distance_m >= 1000 && split.pace_s === Math.min(...fullPaces);
+              const fullPaces = all.filter((s) => !s.partial).map((s) => s.pace_s);
+              const isFastest = !split.partial && split.pace_s === Math.min(...fullPaces);
               const paceTotal = Math.round(split.pace_s);
               const elevation = Math.round(split.elevation_m);
 
@@ -167,7 +157,7 @@ export default function ActivityDetailScreen() {
                   accessibilityLabel={`Kilomètre ${split.index + 1}, allure ${Math.floor(paceTotal / 60)} minutes ${paceTotal % 60}, dénivelé ${elevation} mètres, fréquence cardiaque ${split.avg_hr ?? 'inconnue'}${isFastest ? ', le plus rapide' : ''}`}
                 >
                   <Text style={[styles.splitIndex, isFastest && styles.splitIndexFastest]}>
-                    {split.distance_m >= 1000 ? split.index + 1 : (split.distance_m / 1000).toFixed(2)}
+                    {!split.partial ? split.index + 1 : (split.distance_m / 1000).toFixed(2)}
                   </Text>
                   <View style={styles.splitPaceContainer}>
                     <Text style={[styles.splitPace, isFastest && styles.splitPaceFastest]}>
@@ -300,32 +290,6 @@ const styles = StyleSheet.create({
   },
   statsSection: {
     padding: 16,
-  },
-  additionalStats: {
-    flexDirection: 'row',
-    backgroundColor: colors.surfaceContainerLowest,
-    marginHorizontal: 16,
-    borderRadius: 16,
-    padding: 16,
-    gap: 16,
-  },
-  statBox: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 4,
-  },
-  statValue: {
-    fontSize: 18,
-    fontFamily: 'Lexend',
-    fontWeight: '800',
-    color: colors.onSurface,
-  },
-  statLabel: {
-    fontSize: 12,
-    fontFamily: 'Lexend',
-    fontWeight: '700',
-    color: colors.onSurfaceVariant,
-    textTransform: 'uppercase',
   },
   section: {
     backgroundColor: colors.surfaceContainerLowest,

@@ -348,15 +348,6 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     opacity: 0.1,
   },
-  version: {
-    fontSize: 12,
-    fontFamily: 'Lexend',
-    fontWeight: '700',
-    color: colors.onSurfaceVariant,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-    paddingRight: 8,
-  },
   footer: {
     alignItems: 'center',
     paddingVertical: 32,

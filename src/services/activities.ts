@@ -26,7 +26,7 @@ function summaryFromRow(row: any): ActivitySummary {
       avg_speed_ms: row.avg_speed_ms,
       avg_hr: row.avg_hr,
       started_at: new Date(row.started_at),
-      type: row.type,
+      type: row.type ?? 'other',
     },
   };
 }

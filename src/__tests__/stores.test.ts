@@ -45,6 +45,18 @@ describe('mapStore', () => {
     expect(useMapStore.getState().activities).toEqual([]);
   });
 
+  it('ignores a load that was overtaken by a newer one', async () => {
+    let finishFirst!: (value: any[]) => void;
+    api.listActivities
+      .mockReturnValueOnce(new Promise((resolve) => { finishFirst = resolve; }))
+      .mockResolvedValueOnce([summary('b', new Date())]);
+    const first = useMapStore.getState().loadActivities();
+    await useMapStore.getState().loadActivities();
+    finishFirst([]);
+    await first;
+    expect(useMapStore.getState().activities.map((a) => a.id)).toEqual(['b']);
+  });
+
   it('adds up the distance of the current month only', () => {
     useMapStore.setState({ activities: [summary('a', new Date()), summary('b', new Date(2000, 0, 1))] });
     expect(useMapStore.getState().getMonthlyDistance()).toBe(2.5);
