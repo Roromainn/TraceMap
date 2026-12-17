@@ -8,7 +8,6 @@ import { HRZonesChart } from '../components/activity/HRZonesChart';
 import ReplayPlayer from '../components/activity/ReplayPlayer';
 import { StatsBar } from '../components/activity/StatsBar';
 import { TerrainMap } from '../components/map/TerrainMap';
-import { TraceLayer } from '../components/map/TraceLayer';
 import { trackPoints } from './helpers/fixtures';
 
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
@@ -132,16 +131,10 @@ describe('StatsBar and map', () => {
     expect(screen.getByText('1:05')).toBeTruthy();
   });
 
-  const line = (n: number) => ({ type: 'LineString' as const, coordinates: Array(n).fill([4, 45]) });
-
-  it('draws only traces with at least two points', () => {
-    const screen = render(<TerrainMap traces={[line(1), line(2)]} bounds={{ ne: [5, 46], sw: [4, 45] }} />);
-    expect(screen.getAllByTestId('map-source')).toHaveLength(1);
-    screen.rerender(<TerrainMap enable3D />);
+  it('draws the trace only from two points on', () => {
+    const screen = render(<TerrainMap points={trackPoints(1)} />);
     expect(screen.queryByTestId('map-source')).toBeNull();
-  });
-
-  it('draws a single trace with a default color', () => {
-    expect(render(<TraceLayer trace={line(2)} />).getByTestId('map-source')).toBeTruthy();
+    screen.rerender(<TerrainMap points={trackPoints(2)} />);
+    expect(screen.getAllByTestId('map-source')).toHaveLength(1);
   });
 });

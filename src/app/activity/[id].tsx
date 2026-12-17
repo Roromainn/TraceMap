@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMapStore } from '../../stores/mapStore';
-import { getActivityWithPoints } from '../../services/activities';
+import { Activity, getActivity } from '../../services/activities';
 import { TerrainMap } from '../../components/map/TerrainMap';
 import { StatsBar } from '../../components/activity/StatsBar';
 import { ElevationChart } from '../../components/activity/ElevationChart';
@@ -16,50 +15,16 @@ import { colors } from '../../utils/colors';
 export default function ActivityDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { getActivityById } = useMapStore();
-  const [activity, setActivity] = useState<any>(null);
+  const [activity, setActivity] = useState<Activity | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function loadActivity() {
-      if (!id) return;
-      setLoading(true);
-      
-      try {
-        // Fetch from Supabase (primary source for saved activities)
-        const result = await getActivityWithPoints(id);
-        if (result && result.activity) {
-          const formattedActivity = {
-            ...result.activity,
-            stats: {
-              distance_m: result.activity.distance_m,
-              elevation_m: result.activity.elevation_m,
-              duration_s: result.activity.duration_s,
-              avg_speed_ms: result.activity.avg_speed_ms,
-              avg_hr: result.activity.avg_hr,
-              started_at: new Date(result.activity.started_at),
-              type: result.activity.type,
-            },
-            points: (result.points || []).map((p: any) => ({
-              lat: p.lat,
-              lng: p.lng,
-              altitude_m: p.altitude_m || 0,
-              speed_ms: p.speed_ms || 0,
-              heart_rate: p.heart_rate || null,
-              timestamp: new Date(p.timestamp),
-            })),
-            title: result.activity.title,
-          };
-          setActivity(formattedActivity);
-        }
-      } catch (error) {
-        console.error('[ActivityDetail] Failed to load from Supabase:', error);
-      }
-      
+    if (!id) return;
+    setLoading(true);
+    getActivity(id).then((loaded) => {
+      setActivity(loaded);
       setLoading(false);
-    }
-    
-    loadActivity();
+    });
   }, [id]);
 
   if (loading) {
@@ -90,23 +55,7 @@ export default function ActivityDetailScreen() {
       {/* Map */}
       <View style={styles.mapContainer} accessible accessibilityLabel="Carte du parcours">
         {activity && activity.points && activity.points.length >= 2 ? (
-          <TerrainMap
-            traces={[{
-              type: 'LineString',
-              coordinates: activity.points.map((p: any) => [p.lng, p.lat, p.altitude_m || 0]),
-            }]}
-            bounds={{
-              ne: [
-                Math.max(...activity.points.map((p: any) => p.lng)) + 0.005,
-                Math.max(...activity.points.map((p: any) => p.lat)) + 0.005,
-              ] as [number, number],
-              sw: [
-                Math.min(...activity.points.map((p: any) => p.lng)) - 0.005,
-                Math.min(...activity.points.map((p: any) => p.lat)) - 0.005,
-              ] as [number, number],
-            }}
-            enable3D={false}
-          />
+          <TerrainMap points={activity.points} />
         ) : (
           <View style={styles.mapPlaceholder}>
             <MaterialIcons name="map" size={48} color={colors.outline} />

@@ -10,17 +10,16 @@ import { ImportButton } from '../../components/ui/ImportButton';
 import { parseGPX } from '../../services/gpxParser';
 
 export default function FeedScreen() {
-  const { activities, setSelectedActivity, refresh, addActivity } = useMapStore();
+  const { activities, loadActivities, addActivity } = useMapStore();
   const router = useRouter();
   const { showInfo, showSuccess, showError } = useToast();
 
   const handleRefresh = async () => {
-    await refresh();
+    await loadActivities();
     showInfo('Activités actualisées');
   };
 
   const handleActivityPress = (id: string) => {
-    setSelectedActivity(id);
     router.push(`/activity/${id}`);
   };
 
@@ -35,7 +34,7 @@ export default function FeedScreen() {
     }
     try {
       const activity = await parseGPX(content);
-      await addActivity(activity, fileName.replace(/\.gpx$/i, ''), content);
+      await addActivity(activity, fileName.replace(/\.gpx$/i, ''), 'gpx_import');
       showSuccess('Activité importée');
     } catch (e: any) {
       showError(e.message || "Échec de l'import GPX");

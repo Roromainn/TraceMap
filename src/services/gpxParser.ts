@@ -1,26 +1,7 @@
 import { XMLParser } from 'fast-xml-parser';
 import { calculateDistance } from '../utils/geo';
+import type { ActivityData } from '../utils/activity';
 
-export interface ParsedActivity {
-  trace: GeoJSON.LineString;
-  stats: {
-    distance_m: number;
-    elevation_m: number;
-    duration_s: number;
-    avg_speed_ms: number;
-    avg_hr: number | null;
-    started_at: Date;
-    type: 'run' | 'ride' | 'hike' | 'other';
-  };
-  points: Array<{
-    lat: number;
-    lng: number;
-    altitude_m: number;
-    speed_ms: number;
-    heart_rate: number | null;
-    timestamp: Date;
-  }>;
-}
 
 /**
  * Extract heart rate from GPX track point extensions.
@@ -68,7 +49,7 @@ function extractHeartRate(pt: any): number | null {
   return null;
 }
 
-export async function parseGPX(gpxContent: string): Promise<ParsedActivity> {
+export async function parseGPX(gpxContent: string): Promise<ActivityData> {
   const parser = new XMLParser({
     ignoreAttributes: false,
     attributeNamePrefix: '@_',
@@ -147,10 +128,8 @@ export async function parseGPX(gpxContent: string): Promise<ParsedActivity> {
   const hrValues = points.map((p) => p.heart_rate).filter((hr): hr is number => hr !== null);
   const avgHr = hrValues.length > 0 ? Math.round(hrValues.reduce((a, b) => a + b, 0) / hrValues.length) : null;
 
-  const coordinates: [number, number, number][] = points.map((p) => [p.lng, p.lat, p.altitude_m]);
 
   return {
-    trace: { type: 'LineString', coordinates },
     stats: {
       distance_m: totalDistance,
       elevation_m: elevationGain,

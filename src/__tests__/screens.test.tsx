@@ -9,7 +9,7 @@ import { useMapStore } from '../stores/mapStore';
 import { useRecordingStore } from '../stores/recordingStore';
 import { useSessionStore } from '../stores/sessionStore';
 import { useSettingsStore } from '../stores/settingsStore';
-import { createActivity, getActivityWithPoints } from '../services/activities';
+import { getActivity } from '../services/activities';
 import { parseGPX } from '../services/gpxParser';
 import { route, router } from './helpers/routerMock';
 import { parsedActivity, trackPoints } from './helpers/fixtures';
@@ -46,7 +46,7 @@ beforeEach(() => {
 });
 
 describe('FeedScreen', () => {
-  const store = { addActivity: jest.fn(), refresh: jest.fn(), setSelectedActivity: jest.fn() };
+  const store = { addActivity: jest.fn(), loadActivities: jest.fn() };
   const card = (id: string, type: string, speed = 3, duration = 100) => ({
     ...parsedActivity(),
     id,
@@ -74,13 +74,12 @@ describe('FeedScreen', () => {
     expect(screen.getByText('1:02:05')).toBeTruthy();
     expect(screen.getByText('--:--')).toBeTruthy();
     fireEvent.press(screen.getByText('sortie 1'));
-    expect(store.setSelectedActivity).toHaveBeenCalledWith('1');
     expect(router.push).toHaveBeenCalledWith('/activity/1');
     fireEvent.press(screen.getByLabelText('Record an activity'));
     const list = screen.UNSAFE_getByType(FlatList);
     expect(list.props.keyExtractor({ id: '1' })).toBe('1');
     await act(async () => list.props.refreshControl.props.onRefresh());
-    expect(store.refresh).toHaveBeenCalled();
+    expect(store.loadActivities).toHaveBeenCalled();
     expect(mockToast.showInfo).toHaveBeenCalled();
   });
 
@@ -89,7 +88,7 @@ describe('FeedScreen', () => {
     const screen = render(<FeedScreen />);
     fireEvent.press(screen.getByText('Import GPX'));
     await waitFor(() => expect(mockToast.showSuccess).toHaveBeenCalled());
-    expect(store.addActivity).toHaveBeenCalledWith({ id: 'parsed' }, 'run', '<gpx/>');
+    expect(store.addActivity).toHaveBeenCalledWith({ id: 'parsed' }, 'run', 'gpx_import');
   });
 
   it('shows import errors', async () => {
@@ -145,7 +144,7 @@ describe('RecordScreen', () => {
     stopRecording: jest.fn(),
     cancelRecording: jest.fn(),
   };
-  const refresh = jest.fn();
+  const addActivity = jest.fn();
   const session = { points: trackPoints(3), totalDistance: 1000, totalElevation: 10, startTime: new Date() };
   const recording = (extra: object = {}) =>
     useRecordingStore.setState({
@@ -158,7 +157,7 @@ describe('RecordScreen', () => {
     });
   beforeEach(() => {
     useRecordingStore.setState({ ...actions, status: 'idle', session: null, elapsedSeconds: 0 });
-    useMapStore.setState({ refresh });
+    useMapStore.setState({ addActivity });
   });
 
   it('starts the chosen activity and can go back', async () => {
@@ -214,14 +213,13 @@ describe('RecordScreen', () => {
     const screen = await stopped();
     fireEvent.changeText(screen.getByLabelText('Activity name'), ' Footing ');
     await act(async () => fireEvent.press(screen.getByText('Save Activity')));
-    expect(createActivity).toHaveBeenCalledWith(expect.objectContaining({ title: 'Footing' }), 'recording');
-    expect(refresh).toHaveBeenCalled();
+    expect(addActivity).toHaveBeenCalledWith(expect.objectContaining({ points: session.points }), 'Footing', 'recording');
     expect(mockToast.showSuccess).toHaveBeenCalled();
     expect(router.push).toHaveBeenCalledWith('/(tabs)');
   });
 
   it('reports a save failure and can discard instead', async () => {
-    (createActivity as jest.Mock).mockRejectedValueOnce(new Error('refusé'));
+    addActivity.mockRejectedValueOnce(new Error('refusé'));
     const screen = await stopped();
     await act(async () => fireEvent.press(screen.getByText('Save Activity')));
     expect(mockToast.showError).toHaveBeenCalledWith('refusé');
@@ -232,28 +230,28 @@ describe('RecordScreen', () => {
 });
 
 describe('ActivityDetailScreen', () => {
-  const load = getActivityWithPoints as jest.Mock;
-  const row = {
-    title: 'Sortie longue',
+  const load = getActivity as jest.Mock;
+  const stats = {
     distance_m: 2500,
     duration_s: 3725,
     elevation_m: 100,
     avg_speed_ms: 5,
-    avg_hr: 150,
-    started_at: '2026-06-15T10:00:00Z',
-    type: 'run',
+    avg_hr: 150 as number | null,
+    started_at: new Date('2026-06-15T10:00:00Z'),
+    type: 'run' as const,
   };
+  const activity = { id: 'a1', title: 'Sortie longue', stats };
   // Second kilomètre couru plus lentement : un seul kilomètre est « le plus rapide ».
   const rows = trackPoints(101).map((p, i) => ({
     ...p,
-    timestamp: new Date(1_000_000 + (i <= 50 ? i * 5000 : 250_000 + (i - 50) * 6000)).toISOString(),
+    timestamp: new Date(1_000_000 + (i <= 50 ? i * 5000 : 250_000 + (i - 50) * 6000)),
   }));
   beforeEach(() => {
     route.id = 'a1';
   });
 
   it('shows the statistics, charts and splits', async () => {
-    load.mockResolvedValue({ activity: row, points: rows });
+    load.mockResolvedValue({ ...activity, points: rows });
     const screen = render(<ActivityDetailScreen />);
     await waitFor(() => expect(screen.getByText('Sortie longue')).toBeTruthy());
     expect(screen.getAllByText('150 bpm').length).toBeGreaterThan(0);
@@ -263,7 +261,7 @@ describe('ActivityDetailScreen', () => {
   });
 
   it('copes with an activity without points or heart rate', async () => {
-    load.mockResolvedValue({ activity: { ...row, title: null, avg_hr: null }, points: null });
+    load.mockResolvedValue({ ...activity, title: '', stats: { ...stats, avg_hr: null }, points: [] });
     const screen = render(<ActivityDetailScreen />);
     await waitFor(() => expect(screen.getByText('No GPS points')).toBeTruthy());
     expect(screen.queryByText('150 bpm')).toBeNull();
@@ -271,7 +269,6 @@ describe('ActivityDetailScreen', () => {
 
   it.each([
     ['not found', () => load.mockResolvedValue(null)],
-    ['a failure', () => load.mockRejectedValue(new Error('offline'))],
   ])('says so when the activity is %s', async (_case, arrange) => {
     arrange();
     const screen = render(<ActivityDetailScreen />);

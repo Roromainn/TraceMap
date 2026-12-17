@@ -24,72 +24,38 @@ const gps = gpsTrackingService as jest.Mocked<typeof gpsTrackingService>;
 const user = { id: 'u1' } as any;
 
 describe('mapStore', () => {
+  const summary = (id: string, date: Date) =>
+    ({ id, title: id, stats: { ...parsedActivity().stats, started_at: date, distance_m: 2500 } });
+
   beforeEach(() => {
     jest.clearAllMocks();
-    useMapStore.setState({ activities: [], selectedActivityId: null, isLoading: false });
-    api.getCurrentUser.mockResolvedValue(user);
+    useMapStore.setState({ activities: [] });
   });
 
-  it('updates viewport, selection and date range', () => {
-    const state = useMapStore.getState();
-    state.setViewport({ zoom: 3 });
-    state.setSelectedActivity('a1');
-    const range = { start: new Date(0), end: new Date(1) };
-    state.setDateRange(range);
-    expect(useMapStore.getState()).toMatchObject({ selectedActivityId: 'a1', dateRange: range });
-    expect(useMapStore.getState().viewport.zoom).toBe(3);
+  it('adds a saved activity at its place in the list', async () => {
+    useMapStore.setState({ activities: [summary('new', new Date(2026, 5, 2)), summary('old', new Date(2026, 4, 1))] });
+    api.saveActivity.mockResolvedValue(summary('mid', new Date(2026, 5, 1)));
+    await useMapStore.getState().addActivity(parsedActivity(), 'mid', 'gpx_import');
+    expect(useMapStore.getState().activities.map((a) => a.id)).toEqual(['new', 'mid', 'old']);
   });
 
-  it('saves an imported activity and swaps in the database id', async () => {
-    api.createActivityFromGPX.mockResolvedValue('db1');
-    useMapStore.setState({ activities: [{ id: 'old' } as any] });
-    await expect(useMapStore.getState().addActivity(parsedActivity(), 'Matin')).resolves.toBe('db1');
-    expect(useMapStore.getState().getActivityById('db1')).toMatchObject({ title: 'Matin', isSaved: true });
-    expect(useMapStore.getState().activities).toHaveLength(2);
-  });
-
-  it('removes the activity when saving fails', async () => {
-    api.createActivityFromGPX.mockRejectedValue(new Error('denied'));
-    await expect(useMapStore.getState().addActivity(parsedActivity(), 'x')).rejects.toThrow('denied');
+  it('adds nothing when saving fails', async () => {
+    api.saveActivity.mockRejectedValue(new Error('denied'));
+    await expect(useMapStore.getState().addActivity(parsedActivity(), 'x', 'gpx_import')).rejects.toThrow('denied');
     expect(useMapStore.getState().activities).toEqual([]);
   });
 
-  it('keeps the activity locally without a user', async () => {
-    api.getCurrentUser.mockResolvedValue(null);
-    const id = await useMapStore.getState().addActivity(parsedActivity(), 'x');
-    expect(id).toMatch(/^local-/);
-    expect(api.createActivityFromGPX).not.toHaveBeenCalled();
-  });
-
-  it('loads and reshapes stored activities', async () => {
-    const row = {
-      id: 'a1',
-      started_at: '2026-06-15T10:00:00Z',
-      distance_m: 1000,
-      elevation_m: null,
-      activity_points: [{ lat: 45, lng: 4, altitude_m: 1, timestamp: '2026-06-15T10:00:00Z' }],
-    };
-    api.getActivities.mockResolvedValue([row, { ...row, id: 'a2', activity_points: undefined }]);
-    await useMapStore.getState().refresh();
-    const [first, second] = useMapStore.getState().activities;
-    expect(first.stats.elevation_m).toBe(0);
-    expect(first.trace.coordinates).toEqual([[4, 45, 1]]);
-    expect(second.points).toEqual([]);
-  });
-
-  it('empties the list without a user or on error', async () => {
-    useMapStore.setState({ activities: [{ id: 'a' } as any] });
-    api.getCurrentUser.mockResolvedValueOnce(null);
+  it('loads the activities, and empties the list on error', async () => {
+    api.listActivities.mockResolvedValueOnce([summary('a1', new Date())]);
+    await useMapStore.getState().loadActivities();
+    expect(useMapStore.getState().activities).toHaveLength(1);
+    api.listActivities.mockRejectedValueOnce(new Error('offline'));
     await useMapStore.getState().loadActivities();
     expect(useMapStore.getState().activities).toEqual([]);
-    api.getActivities.mockRejectedValue(new Error('offline'));
-    await useMapStore.getState().loadActivities();
-    expect(useMapStore.getState()).toMatchObject({ activities: [], isLoading: false });
   });
 
   it('adds up the distance of the current month only', () => {
-    const at = (date: Date) => ({ stats: { started_at: date, distance_m: 2500 } });
-    useMapStore.setState({ activities: [at(new Date()), at(new Date(2000, 0, 1))] as any });
+    useMapStore.setState({ activities: [summary('a', new Date()), summary('b', new Date(2000, 0, 1))] });
     expect(useMapStore.getState().getMonthlyDistance()).toBe(2.5);
   });
 });

@@ -8,11 +8,10 @@ const tpx = (hr: string) =>
 
 describe('parseGPX', () => {
   it('computes distance, climb, duration, speed and heart rate', async () => {
-    const { stats, points, trace } = await parseGPX(
+    const { stats, points } = await parseGPX(
       gpx(`<trkseg>${point(45, 0, 100, tpx('140'))}${point(45.0001, 10, 110, tpx('160'))}</trkseg><trkseg>${point(45.0002, 20, 105)}</trkseg>`)
     );
     expect(points).toHaveLength(3);
-    expect(trace.coordinates).toHaveLength(3);
     expect(stats.distance_m).toBeCloseTo(22.2, 0);
     expect(stats.elevation_m).toBe(10);
     expect(stats.duration_s).toBe(20);

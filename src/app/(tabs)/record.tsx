@@ -5,10 +5,8 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useRecordingStore } from '../../stores/recordingStore';
 import { useToast } from '../../contexts/ToastContext';
 import { useMapStore } from '../../stores/mapStore';
-import { createActivity } from '../../services/activities';
 import { TerrainMap } from '../../components/map/TerrainMap';
 import { colors } from '../../utils/colors';
-import { LineString } from 'geojson';
 
 const ACTIVITY_TYPES = [
   { value: 'run', label: 'Running', icon: 'directions-run', color: colors.activityRun },
@@ -20,7 +18,7 @@ const ACTIVITY_TYPES = [
 export default function RecordScreen() {
   const router = useRouter();
   const { showSuccess, showError } = useToast();
-  const { refresh } = useMapStore();
+  const { addActivity } = useMapStore();
   
   const {
     status,
@@ -64,21 +62,7 @@ export default function RecordScreen() {
   const paceSec = Math.floor((pace - paceMin) * 60);
   const paceStr = paceMin > 0 ? `${paceMin}:${paceSec.toString().padStart(2, '0')}` : '--:--';
 
-  const mapTrace = stats && stats.points.length > 0 ? {
-    type: 'LineString' as const,
-    coordinates: stats.points.map((p) => [p.lng, p.lat, p.altitude_m]),
-  } : null;
-
-  const mapBounds = mapTrace && stats ? {
-    ne: [
-      Math.max(...stats.points.map((p) => p.lng)) + 0.005,
-      Math.max(...stats.points.map((p) => p.lat)) + 0.005,
-    ] as [number, number],
-    sw: [
-      Math.min(...stats.points.map((p) => p.lng)) - 0.005,
-      Math.min(...stats.points.map((p) => p.lat)) - 0.005,
-    ] as [number, number],
-  } : null;
+  const trackPoints = stats?.points ?? [];
 
   const handleStart = async () => {
     try {
@@ -113,11 +97,6 @@ export default function RecordScreen() {
       const title = activityName.trim() || `${selectedType.charAt(0).toUpperCase() + selectedType.slice(1)} - ${new Date().toLocaleDateString()}`;
       
       const activity = {
-        title,
-        trace: {
-          type: 'LineString' as const,
-          coordinates: session.points.map((p) => [p.lng, p.lat, p.altitude_m]),
-        },
         stats: {
           distance_m: session.totalDistance,
           elevation_m: session.totalElevation,
@@ -130,8 +109,7 @@ export default function RecordScreen() {
         points: session.points,
       };
 
-      await createActivity(activity, 'recording');
-      await refresh();
+      await addActivity(activity, title, 'recording');
       showSuccess('Activity saved successfully!');
       setShowSummary(false);
       cancelRecording();
@@ -242,8 +220,8 @@ export default function RecordScreen() {
         </View>
 
         <View style={styles.mapContainer}>
-          {mapTrace && mapBounds ? (
-            <TerrainMap traces={[mapTrace]} bounds={mapBounds} enable3D={false} />
+          {trackPoints.length > 0 ? (
+            <TerrainMap points={trackPoints} />
           ) : (
             <View style={styles.mapPlaceholder}>
               <MaterialIcons name="gps-off" size={48} color={colors.outline} />
@@ -306,9 +284,9 @@ export default function RecordScreen() {
             </View>
 
             <ScrollView style={styles.modalBody}>
-              {mapTrace && mapBounds && (
+              {trackPoints.length > 0 && (
                 <View style={styles.modalMapContainer}>
-                  <TerrainMap traces={[mapTrace]} bounds={mapBounds} enable3D={false} />
+                  <TerrainMap points={trackPoints} />
                 </View>
               )}
 

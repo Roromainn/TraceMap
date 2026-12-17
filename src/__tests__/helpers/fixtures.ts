@@ -11,9 +11,7 @@ export function trackPoints(count: number, heartRate: number | null = 150) {
 }
 
 export function parsedActivity(count = 3) {
-  const points = trackPoints(count);
   return {
-    trace: { type: 'LineString' as const, coordinates: points.map((p) => [p.lng, p.lat, p.altitude_m]) },
     stats: {
       distance_m: 4050,
       elevation_m: 50,
@@ -23,6 +21,6 @@ export function parsedActivity(count = 3) {
       started_at: new Date(2026, 5, 15, 10, 0),
       type: 'run' as const,
     },
-    points,
+    points: trackPoints(count),
   };
 }

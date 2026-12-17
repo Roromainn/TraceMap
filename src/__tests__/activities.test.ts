@@ -1,106 +1,88 @@
-import {
-  createActivity,
-  createActivityFromGPX,
-  getActivities,
-  getActivityWithPoints,
-  getCurrentUser,
-} from '../services/activities';
+import { getActivity, listActivities, saveActivity } from '../services/activities';
 import { calls, queueResults, resetSupabaseMock, supabase } from './helpers/supabaseMock';
 import { parsedActivity } from './helpers/fixtures';
 
 const auth = supabase.auth;
 const inserted = () => calls.filter((c) => c.method === 'insert').map((c) => c.args[0] as any);
+const row = { id: 'a1', title: 'Matin', started_at: '2026-06-15T10:00:00Z', distance_m: 1000, type: 'run' };
 
 beforeEach(() => {
   resetSupabaseMock();
-  auth.getSession.mockResolvedValue({ data: { session: {} } });
   auth.getUser.mockResolvedValue({ data: { user: { id: 'u1' } } });
 });
 
-describe('getCurrentUser', () => {
-  it('returns the signed-in user', async () => {
-    await expect(getCurrentUser()).resolves.toEqual({ id: 'u1' });
-  });
-
-  it('returns null without a session or when the call fails', async () => {
-    auth.getSession.mockResolvedValueOnce({ data: { session: null } });
-    await expect(getCurrentUser()).resolves.toBeNull();
-    auth.getSession.mockRejectedValueOnce(new Error('offline'));
-    await expect(getCurrentUser()).resolves.toBeNull();
-  });
-});
-
-describe('createActivity', () => {
+describe('saveActivity', () => {
   it('saves the activity, then its points in batches of 1000', async () => {
-    queueResults({ data: { id: 'a1' } });
-    await expect(createActivity(parsedActivity(1001), 'recording')).resolves.toEqual({ id: 'a1' });
+    queueResults({ data: row });
+    await expect(saveActivity(parsedActivity(1001), 'Matin', 'recording')).resolves.toMatchObject({ id: 'a1' });
     const [activity, first, second] = inserted();
-    expect(activity).toMatchObject({ user_id: 'u1', source: 'recording', type: 'run' });
+    expect(activity).toMatchObject({ user_id: 'u1', title: 'Matin', source: 'recording', type: 'run', raw_file_path: null });
     expect(first).toHaveLength(1000);
     expect(second[0]).toMatchObject({ activity_id: 'a1', seq: 1000 });
   });
 
-  it('keeps the activity when the points fail to save', async () => {
-    queueResults({ data: { id: 'a1' } }, { error: new Error('points') });
-    await expect(createActivity(parsedActivity())).resolves.toEqual({ id: 'a1' });
+  it('records the file name of an import and falls back to a default title', async () => {
+    queueResults({ data: row }, { data: row });
+    await saveActivity(parsedActivity(0), 'sortie', 'gpx_import');
+    await saveActivity(parsedActivity(0), '', 'recording');
+    expect(inserted()[0]).toMatchObject({ raw_file_path: 'sortie.gpx' });
+    expect(inserted()[1].title).toMatch(/^run - /);
   });
 
-  it('refuses an anonymous user and reports a database error', async () => {
+  it('removes the activity when its points cannot be saved', async () => {
+    queueResults({ data: row }, { error: new Error('points') });
+    await expect(saveActivity(parsedActivity(), 'x', 'recording')).rejects.toThrow('points');
+    expect(calls.map((c) => c.method)).toContain('delete');
+  });
+
+  it('refuses an anonymous user and reports database errors', async () => {
     auth.getUser.mockResolvedValueOnce({ data: { user: null } });
-    await expect(createActivity(parsedActivity())).rejects.toThrow('not authenticated');
+    await expect(saveActivity(parsedActivity(), 'x', 'recording')).rejects.toThrow('not authenticated');
     queueResults({ error: new Error('denied') });
-    await expect(createActivity(parsedActivity())).rejects.toThrow('denied');
-  });
-});
-
-describe('createActivityFromGPX', () => {
-  it('records the title, the file name and the points', async () => {
-    queueResults({ data: { id: 'g1' } });
-    await expect(
-      createActivityFromGPX('u1', parsedActivity(), { title: 'Matin', fileName: 'matin.gpx' })
-    ).resolves.toBe('g1');
-    expect(inserted()[0]).toMatchObject({ title: 'Matin', raw_file_path: 'matin.gpx', source: 'gpx_import' });
-    expect(inserted()[1]).toHaveLength(3);
-  });
-
-  it('reports errors', async () => {
-    queueResults({ error: new Error('denied') });
-    await expect(createActivityFromGPX('u1', parsedActivity())).rejects.toThrow('denied');
+    await expect(saveActivity(parsedActivity(), 'x', 'recording')).rejects.toThrow('denied');
     queueResults({ data: null });
-    await expect(createActivityFromGPX('u1', parsedActivity())).rejects.toThrow('Failed to create');
-    queueResults({ data: { id: 'g1' } }, { error: new Error('points') });
-    await expect(createActivityFromGPX('u1', parsedActivity())).resolves.toBe('g1');
+    await expect(saveActivity(parsedActivity(), 'x', 'recording')).rejects.toThrow('Failed to create');
   });
 });
 
-describe('getActivities', () => {
-  it('attaches points to each activity', async () => {
-    queueResults({ data: [{ id: 'a1' }] }, { data: [{ seq: 0 }] });
-    await expect(getActivities()).resolves.toEqual([{ id: 'a1', activity_points: [{ seq: 0 }] }]);
+describe('listActivities', () => {
+  it('returns summaries without fetching any point', async () => {
+    queueResults({ data: [row] });
+    const [summary] = await listActivities();
+    expect(summary).toMatchObject({ id: 'a1', title: 'Matin', stats: { distance_m: 1000, elevation_m: 0 } });
+    expect(summary.stats.started_at).toEqual(new Date(row.started_at));
+    expect(calls.filter((c) => c.method === 'from')).toHaveLength(1);
   });
 
-  it('returns an empty list on error', async () => {
+  it('handles no data and reports errors', async () => {
+    queueResults({ data: null });
+    await expect(listActivities()).resolves.toEqual([]);
     queueResults({ error: new Error('denied') });
-    await expect(getActivities()).resolves.toEqual([]);
-    supabase.from.mockImplementationOnce(() => {
-      throw new Error('boom');
-    });
-    await expect(getActivities()).resolves.toEqual([]);
+    await expect(listActivities()).rejects.toThrow('denied');
   });
 });
 
-describe('getActivityWithPoints', () => {
+describe('getActivity', () => {
   it('returns the activity with its points', async () => {
-    queueResults({ data: { id: 'a1' } }, { data: null, error: new Error('points') });
-    await expect(getActivityWithPoints('a1')).resolves.toEqual({ activity: { id: 'a1' }, points: [] });
+    const point = { lat: 45, lng: 4, altitude_m: null, speed_ms: null, heart_rate: null, timestamp: row.started_at };
+    queueResults({ data: row }, { data: [point] });
+    await expect(getActivity('a1')).resolves.toMatchObject({
+      id: 'a1',
+      points: [{ lat: 45, altitude_m: 0, speed_ms: 0, heart_rate: null, timestamp: new Date(row.started_at) }],
+    });
+  });
+
+  it('keeps the activity when only its points cannot be read', async () => {
+    queueResults({ data: row }, { data: null, error: new Error('points') });
+    await expect(getActivity('a1')).resolves.toMatchObject({ points: [] });
   });
 
   it('returns null when not found or on failure', async () => {
     queueResults({ data: null });
-    await expect(getActivityWithPoints('x')).resolves.toBeNull();
+    await expect(getActivity('x')).resolves.toBeNull();
     supabase.from.mockImplementationOnce(() => {
       throw new Error('boom');
     });
-    await expect(getActivityWithPoints('x')).resolves.toBeNull();
+    await expect(getActivity('x')).resolves.toBeNull();
   });
 });
