@@ -6,10 +6,10 @@ import { timeInZones } from '../../utils/activityAnalysis';
 
 interface HRZonesChartProps {
   points: Array<{ heart_rate: number | null; timestamp: Date }>;
-  maxHR?: number; // BPM max théorique (défaut 190)
 }
 
 // Zones de FC selon % de FC max
+const MAX_HR = 190; // BPM max théorique
 const HR_ZONES = [
   { zone: 1, label: 'Z1\n50-60%', color: colors.hrZone1, min: 0.50, max: 0.60 },
   { zone: 2, label: 'Z2\n60-70%', color: colors.hrZone2, min: 0.60, max: 0.70 },
@@ -18,21 +18,21 @@ const HR_ZONES = [
   { zone: 5, label: 'Z5\n90%+',   color: colors.hrZone5, min: 0.90, max: 1.10 },
 ];
 
-export function HRZonesChart({ points, maxHR = 190 }: HRZonesChartProps) {
+export function HRZonesChart({ points }: HRZonesChartProps) {
   const hrPoints = useMemo(
     () => points.filter((p): p is { heart_rate: number } & typeof p => p.heart_rate !== null),
     [points]
   );
 
   const zoneData = useMemo(() => {
-    const seconds = timeInZones(points, HR_ZONES, maxHR);
+    const seconds = timeInZones(points, HR_ZONES, MAX_HR);
     return HR_ZONES.map((zone, i) => ({
       x: zone.label,
       y: Math.round(seconds[i] / 6) / 10, // minutes, au dixième
       color: zone.color,
       zone: zone.zone,
     }));
-  }, [points, maxHR]);
+  }, [points]);
 
   if (hrPoints.length === 0) {
     return (

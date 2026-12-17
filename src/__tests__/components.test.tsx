@@ -1,9 +1,7 @@
 import React from 'react';
-import { Modal } from 'react-native';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { ImportButton } from '../components/ui/ImportButton';
-import ActivityFilters from '../components/activity/ActivityFilters';
 import { ElevationChart } from '../components/activity/ElevationChart';
 import { HREvolutionChart } from '../components/activity/HREvolutionChart';
 import { HRZonesChart } from '../components/activity/HRZonesChart';
@@ -57,34 +55,6 @@ describe('ImportButton', () => {
   });
 });
 
-describe('ActivityFilters', () => {
-  const setup = () => {
-    const onApply = jest.fn();
-    const onClose = jest.fn();
-    const screen = render(
-      <ActivityFilters visible onApply={onApply} onClose={onClose} currentType="all" currentPeriod="all" />
-    );
-    return { screen, onApply, onClose };
-  };
-
-  it('applies the chosen filters', () => {
-    const { screen, onApply, onClose } = setup();
-    fireEvent.press(screen.getByText('Running'));
-    fireEvent.press(screen.getByText('This Week'));
-    fireEvent.press(screen.getByText('Apply Filters'));
-    expect(onApply).toHaveBeenCalledWith({ type: 'run', period: 'week' });
-    expect(onClose).toHaveBeenCalled();
-  });
-
-  it('resets to everything and can be closed', () => {
-    const { screen, onApply, onClose } = setup();
-    fireEvent.press(screen.getByText('Reset'));
-    expect(onApply).toHaveBeenCalledWith({ type: 'all', period: 'all' });
-    expect(screen.UNSAFE_getByType(Modal).props.visible).toBe(true);
-    expect(onClose).toHaveBeenCalled();
-  });
-});
-
 describe('charts', () => {
   it('describes the elevation profile', () => {
     const screen = render(<ElevationChart points={trackPoints(5)} />);
@@ -114,13 +84,11 @@ describe('ReplayPlayer', () => {
 
   const tick = (ms: number) => act(() => void jest.advanceTimersByTime(ms));
 
-  it('plays, pauses and reports the position', () => {
-    const onPosition = jest.fn();
-    const screen = render(<ReplayPlayer points={trackPoints(30)} onPositionChange={onPosition} />);
+  it('plays and pauses', () => {
+    const screen = render(<ReplayPlayer points={trackPoints(30)} />);
     fireEvent.press(screen.getByLabelText('Lire le parcours'));
     tick(1000);
     tick(1000);
-    expect(onPosition).toHaveBeenLastCalledWith(expect.objectContaining({ altitude_m: 102 }));
     expect(screen.getByText('0:10')).toBeTruthy();
     fireEvent.press(screen.getByLabelText('Mettre en pause'));
     tick(5000);

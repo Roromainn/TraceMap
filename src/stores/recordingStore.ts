@@ -14,7 +14,6 @@ interface RecordingState {
   resumeRecording: () => void;
   stopRecording: () => Promise<TrackingSession>;
   cancelRecording: () => void;
-  resetTimer: () => void;
 }
 
 /** Copie de la session GPS en cours, pour que l'écran suive distance et tracé. */
@@ -118,9 +117,5 @@ export const useRecordingStore = create<RecordingState>((set, get) => ({
       elapsedSeconds: 0,
       timerInterval: null,
     });
-  },
-
-  resetTimer: () => {
-    set({ elapsedSeconds: 0 });
   },
 }));

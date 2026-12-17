@@ -61,7 +61,7 @@ export default function TabsLayout() {
           title: 'Feed',
           tabBarIcon: ({ focused, color }: any) => (
             <MaterialIcons
-              name={focused ? 'explore' : 'explore'}
+              name="explore"
               size={24}
               color={color}
              
@@ -88,7 +88,7 @@ export default function TabsLayout() {
           title: 'Profile',
           tabBarIcon: ({ focused, color }: any) => (
             <MaterialIcons
-              name={focused ? 'person' : 'person'}
+              name="person"
               size={24}
               color={color}
              

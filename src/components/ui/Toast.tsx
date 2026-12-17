@@ -10,10 +10,9 @@ interface ToastProps {
   type: ToastType;
   visible: boolean;
   onHide: () => void;
-  duration?: number;
 }
 
-export function Toast({ message, type, visible, onHide, duration = 3000 }: ToastProps) {
+export function Toast({ message, type, visible, onHide }: ToastProps) {
   const opacity = React.useRef(new Animated.Value(0)).current;
   const translateY = React.useRef(new Animated.Value(-100)).current;
 
@@ -36,7 +35,7 @@ export function Toast({ message, type, visible, onHide, duration = 3000 }: Toast
       // Auto-hide
       const timer = setTimeout(() => {
         hide();
-      }, duration);
+      }, 3000);
 
       return () => clearTimeout(timer);
     }

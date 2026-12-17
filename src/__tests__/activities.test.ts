@@ -1,7 +1,6 @@
 import {
   createActivity,
   createActivityFromGPX,
-  deleteActivity,
   getActivities,
   getActivityWithPoints,
   getCurrentUser,
@@ -75,13 +74,9 @@ describe('createActivityFromGPX', () => {
 });
 
 describe('getActivities', () => {
-  it('attaches points to each activity and applies the filters', async () => {
+  it('attaches points to each activity', async () => {
     queueResults({ data: [{ id: 'a1' }] }, { data: [{ seq: 0 }] });
-    const day = new Date(2026, 0, 1);
-    await expect(getActivities({ type: 'run', startDate: day, endDate: day })).resolves.toEqual([
-      { id: 'a1', activity_points: [{ seq: 0 }] },
-    ]);
-    expect(calls.map((c) => c.method)).toEqual(expect.arrayContaining(['gte', 'lte', 'eq']));
+    await expect(getActivities()).resolves.toEqual([{ id: 'a1', activity_points: [{ seq: 0 }] }]);
   });
 
   it('returns an empty list on error', async () => {
@@ -94,7 +89,7 @@ describe('getActivities', () => {
   });
 });
 
-describe('getActivityWithPoints and deleteActivity', () => {
+describe('getActivityWithPoints', () => {
   it('returns the activity with its points', async () => {
     queueResults({ data: { id: 'a1' } }, { data: null, error: new Error('points') });
     await expect(getActivityWithPoints('a1')).resolves.toEqual({ activity: { id: 'a1' }, points: [] });
@@ -107,15 +102,5 @@ describe('getActivityWithPoints and deleteActivity', () => {
       throw new Error('boom');
     });
     await expect(getActivityWithPoints('x')).resolves.toBeNull();
-  });
-
-  it('tells whether the deletion worked', async () => {
-    await expect(deleteActivity('a1')).resolves.toBe(true);
-    queueResults({ error: new Error('denied') });
-    await expect(deleteActivity('a1')).resolves.toBe(false);
-    supabase.from.mockImplementationOnce(() => {
-      throw new Error('boom');
-    });
-    await expect(deleteActivity('a1')).resolves.toBe(false);
   });
 });

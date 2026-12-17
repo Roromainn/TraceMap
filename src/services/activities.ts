@@ -168,35 +168,13 @@ export async function createActivityFromGPX(
 /**
  * Get all activities for current user with their points
  */
-export async function getActivities(options: {
-  limit?: number;
-  offset?: number;
-  type?: string;
-  startDate?: Date;
-  endDate?: Date;
-} = {}): Promise<any[]> {
+export async function getActivities(): Promise<any[]> {
   try {
-    const { limit = 20, offset = 0, type, startDate, endDate } = options;
-
-    let query = supabase
+    const { data, error } = await supabase
       .from('activities')
       .select('*')
       .order('started_at', { ascending: false })
-      .range(offset, offset + limit - 1);
-
-    if (type) {
-      query = query.eq('type', type);
-    }
-
-    if (startDate) {
-      query = query.gte('started_at', startDate.toISOString());
-    }
-
-    if (endDate) {
-      query = query.lte('started_at', endDate.toISOString());
-    }
-
-    const { data, error } = await query;
+      .limit(20);
 
     if (error) {
       console.error('[Activities] Get error:', error);
@@ -265,24 +243,3 @@ export async function getActivityWithPoints(activityId: string): Promise<{
   }
 }
 
-/**
- * Delete an activity
- */
-export async function deleteActivity(activityId: string): Promise<boolean> {
-  try {
-    const { error } = await supabase
-      .from('activities')
-      .delete()
-      .eq('id', activityId);
-
-    if (error) {
-      console.error('[Activities] Delete error:', error);
-      return false;
-    }
-
-    return true;
-  } catch (error) {
-    console.error('[Activities] Delete activity error:', error);
-    return false;
-  }
-}

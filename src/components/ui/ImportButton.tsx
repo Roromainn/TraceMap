@@ -6,11 +6,10 @@ import { colors } from '../../utils/colors';
 
 interface ImportButtonProps {
   onFileSelected: (content: string, fileName: string, error?: string) => void;
-  disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
-export function ImportButton({ onFileSelected, disabled, style }: ImportButtonProps) {
+export function ImportButton({ onFileSelected, style }: ImportButtonProps) {
   const [isImporting, setIsImporting] = useState(false);
 
   const handleImport = async () => {
@@ -58,13 +57,13 @@ export function ImportButton({ onFileSelected, disabled, style }: ImportButtonPr
 
   return (
     <TouchableOpacity
-      style={[styles.button, disabled && styles.buttonDisabled, style]}
+      style={[styles.button, style]}
       onPress={handleImport}
-      disabled={isImporting || disabled}
+      disabled={isImporting}
       activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityLabel="Import a GPX file"
-      accessibilityState={{ disabled: isImporting || disabled, busy: isImporting }}
+      accessibilityState={{ disabled: isImporting, busy: isImporting }}
     >
       {isImporting ? (
         <ActivityIndicator color={colors.white} size="small" />

@@ -1,4 +1,4 @@
-import React, { useReducer, useState } from 'react';
+import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -7,42 +7,12 @@ import { useSettingsStore, SpeedUnit } from '../../stores/settingsStore';
 import { useMapStore } from '../../stores/mapStore';
 import { colors } from '../../utils/colors';
 
-// Types
-type ProfileState = {
-  showUnitSelector: boolean;
-  activeTab: 'stats' | 'routes' | 'settings';
-};
-
-type ProfileAction =
-  | { type: 'TOGGLE_UNIT_SELECTOR' }
-  | { type: 'SET_ACTIVE_TAB'; payload: 'stats' | 'routes' | 'settings' }
-  | { type: 'RESET' };
-
-// Reducer
-const profileReducer = (state: ProfileState, action: ProfileAction): ProfileState => {
-  switch (action.type) {
-    case 'TOGGLE_UNIT_SELECTOR':
-      return { ...state, showUnitSelector: !state.showUnitSelector };
-    case 'SET_ACTIVE_TAB':
-      return { ...state, activeTab: action.payload };
-    case 'RESET':
-      return { showUnitSelector: false, activeTab: 'stats' };
-    default:
-      return state;
-  }
-};
-
-const initialState: ProfileState = {
-  showUnitSelector: false,
-  activeTab: 'stats',
-};
-
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, signOut } = useSessionStore();
   const { speedUnit, setSpeedUnit } = useSettingsStore();
   const { getMonthlyDistance } = useMapStore();
-  const [state, dispatch] = useReducer(profileReducer, initialState);
+  const [showUnitSelector, setShowUnitSelector] = useState(false);
 
   const handleLogout = () => {
     Alert.alert(
@@ -54,7 +24,7 @@ export default function ProfileScreen() {
           text: 'Se déconnecter',
           style: 'destructive',
           onPress: async () => {
-            dispatch({ type: 'RESET' });
+            setShowUnitSelector(false);
             await signOut();
             router.replace('/(auth)/sign-in');
           },
@@ -115,7 +85,7 @@ export default function ProfileScreen() {
         <View style={styles.settingsList}>
           <TouchableOpacity 
             style={styles.settingItem} 
-            onPress={() => dispatch({ type: 'TOGGLE_UNIT_SELECTOR' })}
+            onPress={() => setShowUnitSelector(!showUnitSelector)}
             accessibilityRole="button"
           >
             <View style={styles.settingLeft}>
@@ -128,14 +98,14 @@ export default function ProfileScreen() {
               </View>
             </View>
             <MaterialIcons 
-              name={state.showUnitSelector ? 'expand-less' : 'expand-more'} 
+              name={showUnitSelector ? 'expand-less' : 'expand-more'} 
               size={24} 
               color={colors.outline} 
             />
           </TouchableOpacity>
 
           {/* Unit Selector */}
-          {state.showUnitSelector && (
+          {showUnitSelector && (
             <View style={styles.unitSelector}>
               {SPEED_UNITS.map((unit) => (
                 <TouchableOpacity

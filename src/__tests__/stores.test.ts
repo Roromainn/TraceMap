@@ -123,13 +123,10 @@ describe('recordingStore', () => {
     expect(state().elapsedSeconds).toBe(5);
   });
 
-  it('stops, resets and cancels', async () => {
+  it('stops and cancels', async () => {
     await useRecordingStore.getState().startRecording('ride');
     await expect(useRecordingStore.getState().stopRecording()).resolves.toBe(session);
     expect(useRecordingStore.getState().status).toBe('completed');
-    useRecordingStore.setState({ elapsedSeconds: 9 });
-    useRecordingStore.getState().resetTimer();
-    expect(useRecordingStore.getState().elapsedSeconds).toBe(0);
     useRecordingStore.getState().cancelRecording();
     expect(useRecordingStore.getState()).toMatchObject({ status: 'idle', session: null });
   });

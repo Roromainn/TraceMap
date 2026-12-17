@@ -32,27 +32,3 @@ export function formatSpeed(speedMs: number, unit: SpeedUnit): string {
       return (speedMs * 2.23694).toFixed(1);
   }
 }
-
-/**
- * Convertit m/s en valeur numérique dans l'unité (pour les graphiques).
- */
-export function speedToUnit(speedMs: number, unit: SpeedUnit): number {
-  if (speedMs <= 0) return 0;
-  switch (unit) {
-    case 'min_km':
-      return parseFloat((1000 / (speedMs * 60)).toFixed(2)); // min/km
-    case 'km_h':
-      return parseFloat((speedMs * 3.6).toFixed(2));
-    case 'min_mile':
-      return parseFloat((1609.34 / (speedMs * 60)).toFixed(2));
-    case 'mph':
-      return parseFloat((speedMs * 2.23694).toFixed(2));
-  }
-}
-
-/**
- * Label de l'axe Y pour les graphiques selon l'unité.
- */
-export function speedAxisLabel(unit: SpeedUnit): string {
-  return SPEED_UNIT_LABELS[unit];
-}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
 import { speedAt } from '../../utils/activityAnalysis';
@@ -13,21 +13,12 @@ interface ReplayPlayerProps {
     heart_rate: number | null;
     timestamp: Date;
   }>;
-  onPositionChange?: (position: {
-    lat: number;
-    lng: number;
-    altitude_m: number;
-    speed_ms: number;
-    heart_rate: number | null;
-    progress: number;
-  }) => void;
 }
 
-export default function ReplayPlayer({ points, onPositionChange }: ReplayPlayerProps) {
+export default function ReplayPlayer({ points }: ReplayPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
-  const animationRef = useRef<Animated.Value>(new Animated.Value(0)).current;
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const totalPoints = points.length;
@@ -56,15 +47,6 @@ export default function ReplayPlayer({ points, onPositionChange }: ReplayPlayerP
             return prev;
           }
 
-          const point = points[next];
-          onPositionChange?.({
-            lat: point.lat,
-            lng: point.lng,
-            altitude_m: point.altitude_m,
-            speed_ms: point.speed_ms,
-            heart_rate: point.heart_rate,
-            progress: (next / totalPoints) * 100,
-          });
 
           return next;
         });
@@ -76,7 +58,7 @@ export default function ReplayPlayer({ points, onPositionChange }: ReplayPlayerP
         clearInterval(intervalRef.current);
       }
     };
-  }, [isPlaying, playbackSpeed, currentIndex, totalPoints, points, onPositionChange]);
+  }, [isPlaying, playbackSpeed, currentIndex, totalPoints]);
 
   const handlePlayPause = () => {
     if (currentIndex >= totalPoints - 1) {

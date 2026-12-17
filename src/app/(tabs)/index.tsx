@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, RefreshControl, Dimensions, TextInput } from 'react-native';
+import React from 'react';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, RefreshControl, Dimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMapStore } from '../../stores/mapStore';
 import { useToast } from '../../contexts/ToastContext';
@@ -8,16 +8,11 @@ import { colors } from '../../utils/colors';
 import { formatSpeed } from '../../utils/units';
 import { ImportButton } from '../../components/ui/ImportButton';
 import { parseGPX } from '../../services/gpxParser';
-import ActivityFilters, { ActivityType, TimePeriod } from '../../components/activity/ActivityFilters';
 
 export default function FeedScreen() {
   const { activities, setSelectedActivity, refresh, addActivity } = useMapStore();
   const router = useRouter();
   const { showInfo, showSuccess, showError } = useToast();
-  const [showFiltersModal, setShowFiltersModal] = useState(false);
-  const [selectedType, setSelectedType] = useState<ActivityType>("all");
-  const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>("all");
-  const [searchQuery, setSearchQuery] = useState("");
 
   const handleRefresh = async () => {
     await refresh();

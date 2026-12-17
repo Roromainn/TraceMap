@@ -15,7 +15,7 @@ export function resetSupabaseMock() {
 
 function query() {
   const builder: any = {};
-  for (const method of ['select', 'insert', 'delete', 'order', 'range', 'eq', 'gte', 'lte', 'single']) {
+  for (const method of ['select', 'insert', 'delete', 'order', 'limit', 'eq', 'gte', 'lte', 'single']) {
     builder[method] = (...args: unknown[]) => {
       calls.push({ method, args });
       return builder;
