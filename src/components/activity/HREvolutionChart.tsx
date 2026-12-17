@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { VictoryLine, VictoryChart, VictoryAxis, VictoryArea } from 'victory-native';
 import { colors } from '../../utils/colors';
+import { averageHeartRate } from '../../utils/activityAnalysis';
 
 interface HREvolutionChartProps {
   points: Array<{ heart_rate: number | null; timestamp: Date }>;
@@ -38,7 +39,7 @@ export function HREvolutionChart({ points }: HREvolutionChartProps) {
 
   const minHR = Math.min(...hrPoints.map((p) => p.heart_rate));
   const maxHR = Math.max(...hrPoints.map((p) => p.heart_rate));
-  const avgHR = Math.round(hrPoints.reduce((s, p) => s + p.heart_rate, 0) / hrPoints.length);
+  const avgHR = averageHeartRate(hrPoints);
 
   return (
     <View

@@ -11,6 +11,18 @@ export interface AnalysisPoint {
 /** Au-delà, l'écart entre deux points est une pause, pas du temps d'effort. */
 const MAX_GAP_S = 60;
 
+/** Moyenne arrondie des mesures de fréquence cardiaque présentes, ou null sans mesure. */
+export function averageHeartRate(points: Array<Pick<AnalysisPoint, 'heart_rate'>>): number | null {
+  let sum = 0;
+  let count = 0;
+  for (const { heart_rate } of points) {
+    if (heart_rate === null) continue;
+    sum += heart_rate;
+    count++;
+  }
+  return count ? Math.round(sum / count) : null;
+}
+
 const secondsBetween = (a: AnalysisPoint, b: AnalysisPoint) =>
   (b.timestamp.getTime() - a.timestamp.getTime()) / 1000;
 
@@ -68,7 +80,7 @@ export function computeSplits(points: AnalysisPoint[]): Split[] {
   let distance = 0;
   let duration = 0;
   let startAltitude = points[0]?.altitude_m ?? 0;
-  let heartRates: number[] = [];
+  let splitPoints: AnalysisPoint[] = [];
 
   const close = (endAltitude: number) => {
     splits.push({
@@ -76,14 +88,12 @@ export function computeSplits(points: AnalysisPoint[]): Split[] {
       distance_m: distance,
       pace_s: (duration / distance) * 1000,
       elevation_m: endAltitude - startAltitude,
-      avg_hr: heartRates.length
-        ? Math.round(heartRates.reduce((a, b) => a + b, 0) / heartRates.length)
-        : null,
+      avg_hr: averageHeartRate(splitPoints),
     });
     distance = 0;
     duration = 0;
     startAltitude = endAltitude;
-    heartRates = [];
+    splitPoints = [];
   };
 
   for (let i = 1; i < points.length; i++) {
@@ -92,7 +102,7 @@ export function computeSplits(points: AnalysisPoint[]): Split[] {
     const dt = secondsBetween(prev, point);
     distance += calculateDistance(prev.lat, prev.lng, point.lat, point.lng);
     if (dt > 0 && dt <= MAX_GAP_S) duration += dt;
-    if (point.heart_rate !== null) heartRates.push(point.heart_rate);
+    splitPoints.push(point);
     if (distance >= 1000) close(point.altitude_m);
   }
   // Un reliquat trop court donnerait une allure sans signification.

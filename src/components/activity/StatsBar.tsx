@@ -2,7 +2,8 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { colors } from '../../utils/colors';
 import { useSettingsStore } from '../../stores/settingsStore';
-import { formatSpeed, SPEED_UNIT_LABELS } from '../../utils/units';
+import { formatSpeed, SPEED_UNITS } from '../../utils/units';
+import { formatDistance, formatDuration } from '../../utils/format';
 
 interface StatsBarProps {
   distance_m: number;
@@ -13,17 +14,6 @@ interface StatsBarProps {
 
 export function StatsBar({ distance_m, duration_s, elevation_m, avg_speed_ms }: StatsBarProps) {
   const { speedUnit } = useSettingsStore();
-
-  const formatDistance = (meters: number) => (meters / 1000).toFixed(2) + ' km';
-
-  const formatDuration = (seconds: number) => {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = Math.floor(seconds % 60);
-    return h > 0
-      ? `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
-      : `${m}:${s.toString().padStart(2, '0')}`;
-  };
 
   return (
     <View style={styles.container}>
@@ -44,7 +34,7 @@ export function StatsBar({ distance_m, duration_s, elevation_m, avg_speed_ms }: 
       <View style={styles.divider} />
       <View style={styles.stat}>
         <Text style={styles.value}>{formatSpeed(avg_speed_ms, speedUnit)}</Text>
-        <Text style={styles.label}>{SPEED_UNIT_LABELS[speedUnit]}</Text>
+        <Text style={styles.label}>{SPEED_UNITS[speedUnit].short}</Text>
       </View>
     </View>
   );

@@ -8,6 +8,7 @@ import { ElevationChart } from '../../components/activity/ElevationChart';
 import { HRZonesChart } from '../../components/activity/HRZonesChart';
 import { HREvolutionChart } from '../../components/activity/HREvolutionChart';
 import { computeSplits } from '../../utils/activityAnalysis';
+import { formatPace } from '../../utils/units';
 import ReplayPlayer from '../../components/activity/ReplayPlayer';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
@@ -170,9 +171,7 @@ export default function ActivityDetailScreen() {
                   </Text>
                   <View style={styles.splitPaceContainer}>
                     <Text style={[styles.splitPace, isFastest && styles.splitPaceFastest]}>
-                      {paceTotal > 0
-                        ? `${Math.floor(paceTotal / 60)}:${(paceTotal % 60).toString().padStart(2, '0')}`
-                        : '--:--'}
+                      {formatPace(split.pace_s)}
                     </Text>
                     {isFastest && <Text style={styles.fastestLabel}>Fastest</Text>}
                   </View>

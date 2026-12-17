@@ -3,16 +3,11 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
 import { speedAt } from '../../utils/activityAnalysis';
+import { formatDuration } from '../../utils/format';
+import type { TrackPoint } from '../../utils/activity';
 
 interface ReplayPlayerProps {
-  points: Array<{
-    lat: number;
-    lng: number;
-    altitude_m: number;
-    speed_ms: number;
-    heart_rate: number | null;
-    timestamp: Date;
-  }>;
+  points: TrackPoint[];
 }
 
 export default function ReplayPlayer({ points }: ReplayPlayerProps) {
@@ -95,9 +90,7 @@ export default function ReplayPlayer({ points }: ReplayPlayerProps) {
     if (points.length === 0) return '0:00';
     const point = points[index];
     const elapsed = (point.timestamp.getTime() - points[0].timestamp.getTime()) / 1000;
-    const minutes = Math.floor(elapsed / 60);
-    const seconds = Math.floor(elapsed % 60);
-    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    return formatDuration(elapsed);
   };
 
   const currentPoint = points[currentIndex];

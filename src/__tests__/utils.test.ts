@@ -1,6 +1,7 @@
 import { calculateDistance } from '../utils/geo';
 import { formatSpeed, SpeedUnit } from '../utils/units';
 import { errorMessage } from '../utils/errors';
+import { formatDistance, formatDuration, formatTimer } from '../utils/format';
 
 describe('geo', () => {
   it('measures the distance between two coordinates', () => {
@@ -28,6 +29,16 @@ describe('units', () => {
     expect(formatSpeed(0, 'min_km')).toBe('--:--');
     expect(formatSpeed(0, 'min_mile')).toBe('--:--');
     expect(formatSpeed(0, 'km_h')).toBe('0.0');
+  });
+});
+
+describe('format', () => {
+  it('formats distances, durations and timers', () => {
+    expect(formatDistance(4050)).toBe('4.05 km');
+    expect(formatDuration(245.9)).toBe('4:05');
+    expect(formatDuration(3725)).toBe('1:02:05');
+    expect(formatTimer(245)).toBe('04:05');
+    expect(formatTimer(3725)).toBe('01:02:05');
   });
 });
 

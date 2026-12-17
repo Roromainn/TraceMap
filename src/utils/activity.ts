@@ -1,4 +1,13 @@
-export type ActivityType = 'run' | 'ride' | 'hike' | 'other';
+import { colors } from './colors';
+
+export const ACTIVITY_TYPES = {
+  run: { label: 'Running', icon: 'directions-run', color: colors.activityRun },
+  ride: { label: 'Cycling', icon: 'directions-bike', color: colors.activityRide },
+  hike: { label: 'Hiking', icon: 'hiking', color: colors.activityHike },
+  other: { label: 'Other', icon: 'directions-walk', color: colors.activityOther },
+} as const;
+
+export type ActivityType = keyof typeof ACTIVITY_TYPES;
 
 export interface TrackPoint {
   lat: number;

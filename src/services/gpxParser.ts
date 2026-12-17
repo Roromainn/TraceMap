@@ -1,5 +1,6 @@
 import { XMLParser } from 'fast-xml-parser';
 import { calculateDistance } from '../utils/geo';
+import { averageHeartRate } from '../utils/activityAnalysis';
 import type { ActivityData } from '../utils/activity';
 
 
@@ -125,8 +126,7 @@ export async function parseGPX(gpxContent: string): Promise<ActivityData> {
   }
 
   // Average HR (exclude nulls)
-  const hrValues = points.map((p) => p.heart_rate).filter((hr): hr is number => hr !== null);
-  const avgHr = hrValues.length > 0 ? Math.round(hrValues.reduce((a, b) => a + b, 0) / hrValues.length) : null;
+  const avgHr = averageHeartRate(points);
 
 
   return {

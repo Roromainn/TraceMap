@@ -3,9 +3,10 @@ import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert } from 'rea
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSessionStore } from '../../stores/sessionStore';
-import { useSettingsStore, SpeedUnit } from '../../stores/settingsStore';
+import { useSettingsStore } from '../../stores/settingsStore';
 import { useMapStore } from '../../stores/mapStore';
 import { colors } from '../../utils/colors';
+import { SPEED_UNITS } from '../../utils/units';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -37,12 +38,6 @@ export default function ProfileScreen() {
   const monthlyDistance = getMonthlyDistance();
   const now = new Date();
 
-  const SPEED_UNITS: { value: SpeedUnit; label: string }[] = [
-    { value: 'min_km', label: 'min/km' },
-    { value: 'km_h', label: 'km/h' },
-    { value: 'min_mile', label: 'min/mile' },
-    { value: 'mph', label: 'mph' },
-  ];
 
   return (
     <ScrollView style={styles.container}>
@@ -94,7 +89,7 @@ export default function ProfileScreen() {
               </View>
               <View>
                 <Text style={styles.settingLabel}>Display Preferences</Text>
-                <Text style={styles.settingValue}>Speed: {SPEED_UNITS.find(u => u.value === speedUnit)?.label}</Text>
+                <Text style={styles.settingValue}>Speed: {SPEED_UNITS[speedUnit].long}</Text>
               </View>
             </View>
             <MaterialIcons 
@@ -107,24 +102,24 @@ export default function ProfileScreen() {
           {/* Unit Selector */}
           {showUnitSelector && (
             <View style={styles.unitSelector}>
-              {SPEED_UNITS.map((unit) => (
+              {(Object.keys(SPEED_UNITS) as (keyof typeof SPEED_UNITS)[]).map((unit) => (
                 <TouchableOpacity
-                  key={unit.value}
+                  key={unit}
                   style={[
                     styles.unitOption,
-                    speedUnit === unit.value && styles.unitOptionSelected,
+                    speedUnit === unit && styles.unitOptionSelected,
                   ]}
-                  onPress={() => setSpeedUnit(unit.value)}
+                  onPress={() => setSpeedUnit(unit)}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: speedUnit === unit.value }}
+                  accessibilityState={{ selected: speedUnit === unit }}
                 >
                   <Text style={[
                     styles.unitOptionText,
-                    speedUnit === unit.value && styles.unitOptionTextSelected,
+                    speedUnit === unit && styles.unitOptionTextSelected,
                   ]}>
-                    {unit.label}
+                    {SPEED_UNITS[unit].long}
                   </Text>
-                  {speedUnit === unit.value && (
+                  {speedUnit === unit && (
                     <MaterialIcons name="check" size={20} color={colors.primary} />
                   )}
                 </TouchableOpacity>

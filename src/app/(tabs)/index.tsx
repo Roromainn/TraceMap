@@ -6,6 +6,8 @@ import { useToast } from '../../contexts/ToastContext';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
 import { formatSpeed } from '../../utils/units';
+import { formatDistance, formatDuration } from '../../utils/format';
+import { ACTIVITY_TYPES } from '../../utils/activity';
 import { ImportButton } from '../../components/ui/ImportButton';
 import { parseGPX } from '../../services/gpxParser';
 
@@ -38,36 +40,6 @@ export default function FeedScreen() {
       showSuccess('Activité importée');
     } catch (e: any) {
       showError(e.message || "Échec de l'import GPX");
-    }
-  };
-
-  const formatDistance = (meters: number) => (meters / 1000).toFixed(2) + ' km';
-  const formatDuration = (seconds: number) => {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = seconds % 60;
-    return h > 0 ? `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}` : `${m}:${s.toString().padStart(2, '0')}`;
-  };
-
-  const getActivityIcon = (type: string) => {
-    switch (type) {
-      case 'run':
-        return 'directions-run';
-      case 'ride':
-        return 'directions-bike';
-      case 'hike':
-        return 'hiking';
-      default:
-        return 'directions-walk';
-    }
-  };
-
-  const getActivityColor = (type: string) => {
-    switch (type) {
-      case 'run': return colors.activityRun;
-      case 'ride': return colors.activityRide;
-      case 'hike': return colors.activityHike;
-      default: return colors.activityOther;
     }
   };
 
@@ -130,7 +102,7 @@ export default function FeedScreen() {
                 </View>
               </View>
               <MaterialIcons
-                name={getActivityIcon(item.stats.type)}
+                name={ACTIVITY_TYPES[item.stats.type].icon}
                 size={24}
                 color={colors.primary}
               />
@@ -153,10 +125,10 @@ export default function FeedScreen() {
             </View>
 
             {/* Map Thumbnail - Colored gradient card */}
-            <View style={[styles.mapThumbnail, { backgroundColor: getActivityColor(item.stats.type) }]}>
+            <View style={[styles.mapThumbnail, { backgroundColor: ACTIVITY_TYPES[item.stats.type].color }]}>
               <View style={styles.gradientOverlay} />
               <View style={styles.thumbnailContent}>
-                <MaterialIcons name={getActivityIcon(item.stats.type)} size={48} color={colors.white} style={{ opacity: 0.3 }} />
+                <MaterialIcons name={ACTIVITY_TYPES[item.stats.type].icon} size={48} color={colors.white} style={{ opacity: 0.3 }} />
               </View>
               <View style={styles.badge}>
                 <View style={styles.badgeDot} />

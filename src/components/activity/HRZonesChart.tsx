@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { VictoryBar, VictoryChart, VictoryAxis } from 'victory-native';
 import { colors } from '../../utils/colors';
-import { timeInZones } from '../../utils/activityAnalysis';
+import { averageHeartRate, timeInZones } from '../../utils/activityAnalysis';
 
 interface HRZonesChartProps {
   points: Array<{ heart_rate: number | null; timestamp: Date }>;
@@ -55,7 +55,7 @@ export function HRZonesChart({ points }: HRZonesChartProps) {
       <View style={styles.summary}>
         <Text style={styles.summaryText}>
           FC moy. <Text style={styles.summaryValue}>
-            {Math.round(hrPoints.reduce((s, p) => s + p.heart_rate, 0) / hrPoints.length)} bpm
+            {averageHeartRate(hrPoints)} bpm
           </Text>
         </Text>
       </View>

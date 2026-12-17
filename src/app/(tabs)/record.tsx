@@ -7,13 +7,10 @@ import { useToast } from '../../contexts/ToastContext';
 import { useMapStore } from '../../stores/mapStore';
 import { TerrainMap } from '../../components/map/TerrainMap';
 import { colors } from '../../utils/colors';
+import { ACTIVITY_TYPES, ActivityType } from '../../utils/activity';
+import { formatTimer } from '../../utils/format';
+import { formatSpeed } from '../../utils/units';
 
-const ACTIVITY_TYPES = [
-  { value: 'run', label: 'Running', icon: 'directions-run', color: colors.activityRun },
-  { value: 'ride', label: 'Cycling', icon: 'directions-bike', color: colors.activityRide },
-  { value: 'hike', label: 'Hiking', icon: 'hiking', color: colors.activityHike },
-  { value: 'other', label: 'Other', icon: 'directions-walk', color: colors.activityOther },
-];
 
 export default function RecordScreen() {
   const router = useRouter();
@@ -32,17 +29,8 @@ export default function RecordScreen() {
   } = useRecordingStore();
 
   const [activityName, setActivityName] = useState('');
-  const [selectedType, setSelectedType] = useState<'run' | 'ride' | 'hike' | 'other'>('run');
+  const [selectedType, setSelectedType] = useState<ActivityType>('run');
 
-  const formatTime = (seconds: number) => {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = seconds % 60;
-    if (h > 0) {
-      return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-    }
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-  };
 
   const stats = session ? {
     distance: session.totalDistance,
@@ -53,12 +41,10 @@ export default function RecordScreen() {
   const distanceKm = stats ? (stats.distance / 1000).toFixed(2) : '0.00';
   const elevationM = stats ? stats.elevation.toFixed(0) : '0';
   
-  const pace = stats && elapsedSeconds > 0 && stats.distance >= 20
-    ? (elapsedSeconds / (stats.distance / 1000)) / 60
-    : 0;
-  const paceMin = Math.floor(pace);
-  const paceSec = Math.floor((pace - paceMin) * 60);
-  const paceStr = paceMin > 0 ? `${paceMin}:${paceSec.toString().padStart(2, '0')}` : '--:--';
+  // En dessous de 20 m, l'allure ne veut encore rien dire.
+  const paceStr = stats && elapsedSeconds > 0 && stats.distance >= 20
+    ? formatSpeed(stats.distance / elapsedSeconds, 'min_km')
+    : '--:--';
 
   const trackPoints = stats?.points ?? [];
 
@@ -149,37 +135,40 @@ export default function RecordScreen() {
           <Text style={styles.subtitle}>Select your activity type</Text>
 
           <View style={styles.typeGrid}>
-            {ACTIVITY_TYPES.map((type) => (
+            {(Object.keys(ACTIVITY_TYPES) as ActivityType[]).map((value) => {
+              const type = ACTIVITY_TYPES[value];
+              return (
               <TouchableOpacity
-                key={type.value}
+                key={value}
                 style={[
                   styles.typeOption,
-                  selectedType === type.value && [
+                  selectedType === value && [
                     styles.typeOptionSelected,
                     { borderColor: type.color },
                   ],
                 ]}
-                onPress={() => setSelectedType(type.value as any)}
+                onPress={() => setSelectedType(value)}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: selectedType === type.value }}
+                accessibilityState={{ selected: selectedType === value }}
               >
                 <MaterialIcons
-                  name={type.icon as any}
+                  name={type.icon}
                   size={40}
-                  color={selectedType === type.value ? type.color : colors.onSurfaceVariant}
+                  color={selectedType === value ? type.color : colors.onSurfaceVariant}
                 />
                 <Text style={[
                   styles.typeLabel,
-                  selectedType === type.value && { color: type.color },
+                  selectedType === value && { color: type.color },
                 ]}>
                   {type.label}
                 </Text>
               </TouchableOpacity>
-            ))}
+              );
+            })}
           </View>
 
           <TouchableOpacity
-            style={[styles.startButton, { backgroundColor: ACTIVITY_TYPES.find(t => t.value === selectedType)?.color }]}
+            style={[styles.startButton, { backgroundColor: ACTIVITY_TYPES[selectedType].color }]}
             onPress={handleStart}
             accessibilityRole="button"
           >
@@ -226,7 +215,7 @@ export default function RecordScreen() {
         </View>
 
         <View style={styles.timerContainer}>
-          <Text style={styles.timer}>{formatTime(elapsedSeconds)}</Text>
+          <Text style={styles.timer}>{formatTimer(elapsedSeconds)}</Text>
         </View>
 
         <View style={styles.statsGrid}>
@@ -304,7 +293,7 @@ export default function RecordScreen() {
                   <Text style={styles.summaryStatLabel}>Distance (km)</Text>
                 </View>
                 <View style={styles.summaryStat} accessible>
-                  <Text style={styles.summaryStatValue}>{formatTime(elapsedSeconds)}</Text>
+                  <Text style={styles.summaryStatValue}>{formatTimer(elapsedSeconds)}</Text>
                   <Text style={styles.summaryStatLabel}>Duration</Text>
                 </View>
                 <View style={styles.summaryStat} accessible>
