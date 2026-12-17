@@ -145,12 +145,11 @@ describe('RecordScreen', () => {
     cancelRecording: jest.fn(),
   };
   const addActivity = jest.fn();
-  const session = { points: trackPoints(3), totalDistance: 1000, totalElevation: 10, startTime: new Date() };
+  const session = { type: 'run', points: trackPoints(3), totalDistance: 1000, totalElevation: 10, startTime: new Date() };
   const recording = (extra: object = {}) =>
     useRecordingStore.setState({
       ...actions,
       status: 'tracking',
-      activityType: 'run',
       elapsedSeconds: 300,
       session: session as any,
       ...extra,
@@ -197,13 +196,16 @@ describe('RecordScreen', () => {
     await act(async () => fireEvent.press(screen.getByLabelText('Stop recording')));
     expect(actions.stopRecording).not.toHaveBeenCalled();
     act(() => recording());
-    actions.stopRecording.mockRejectedValueOnce(new Error('panne'));
+    actions.stopRecording.mockImplementationOnce(() => {
+      throw new Error('panne');
+    });
     await act(async () => fireEvent.press(screen.getByLabelText('Stop recording')));
     expect(mockToast.showError).toHaveBeenCalledWith('panne');
   });
 
   const stopped = async () => {
     recording();
+    actions.stopRecording.mockImplementationOnce(() => useRecordingStore.setState({ status: 'completed' }));
     const screen = render(<RecordScreen />);
     await act(async () => fireEvent.press(screen.getByLabelText('Stop recording')));
     return screen;

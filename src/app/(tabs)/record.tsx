@@ -22,7 +22,6 @@ export default function RecordScreen() {
   
   const {
     status,
-    activityType,
     elapsedSeconds,
     session,
     startRecording,
@@ -32,7 +31,6 @@ export default function RecordScreen() {
     cancelRecording,
   } = useRecordingStore();
 
-  const [showSummary, setShowSummary] = useState(false);
   const [activityName, setActivityName] = useState('');
   const [selectedType, setSelectedType] = useState<'run' | 'ride' | 'hike' | 'other'>('run');
 
@@ -83,8 +81,7 @@ export default function RecordScreen() {
     }
 
     try {
-      await stopRecording();
-      setShowSummary(true);
+      stopRecording();
     } catch (error: any) {
       showError(error.message || 'Failed to stop recording');
     }
@@ -94,7 +91,7 @@ export default function RecordScreen() {
     try {
       if (!session) return;
 
-      const title = activityName.trim() || `${selectedType.charAt(0).toUpperCase() + selectedType.slice(1)} - ${new Date().toLocaleDateString()}`;
+      const title = activityName.trim() || `${session.type.charAt(0).toUpperCase() + session.type.slice(1)} - ${new Date().toLocaleDateString()}`;
       
       const activity = {
         stats: {
@@ -104,14 +101,13 @@ export default function RecordScreen() {
           avg_speed_ms: session.totalDistance / elapsedSeconds,
           avg_hr: null,
           started_at: session.startTime,
-          type: selectedType,
+          type: session.type,
         },
         points: session.points,
       };
 
       await addActivity(activity, title, 'recording');
       showSuccess('Activity saved successfully!');
-      setShowSummary(false);
       cancelRecording();
       router.push('/(tabs)');
     } catch (error: any) {
@@ -130,7 +126,6 @@ export default function RecordScreen() {
           style: 'destructive',
           onPress: () => {
             cancelRecording();
-            setShowSummary(false);
             router.push('/(tabs)');
           },
         },
@@ -215,7 +210,7 @@ export default function RecordScreen() {
           }}>
             <MaterialIcons name="close" size={24} color={colors.onSurfaceVariant} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle} accessibilityRole="header">{activityType?.toUpperCase()}</Text>
+          <Text style={styles.headerTitle} accessibilityRole="header">{session?.type.toUpperCase()}</Text>
           <View style={{ width: 48 }} />
         </View>
 
@@ -273,7 +268,7 @@ export default function RecordScreen() {
         </View>
       </View>
 
-      <Modal visible={showSummary} animationType="slide" transparent>
+      <Modal visible={status === 'completed'} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent} accessibilityViewIsModal>
             <View style={styles.modalHeader}>

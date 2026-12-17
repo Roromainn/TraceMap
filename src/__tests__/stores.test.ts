@@ -3,24 +3,15 @@ import { useRecordingStore } from '../stores/recordingStore';
 import { useSessionStore } from '../stores/sessionStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import * as activities from '../services/activities';
-import { gpsTrackingService } from '../services/gpsTracking';
+import { watchPosition } from '../services/gpsTracking';
 import { supabase } from './helpers/supabaseMock';
 import { parsedActivity } from './helpers/fixtures';
 
 jest.mock('../services/activities');
-jest.mock('../services/gpsTracking', () => ({
-  gpsTrackingService: {
-    startSession: jest.fn(),
-    getSession: jest.fn(),
-    pause: jest.fn(),
-    resume: jest.fn(),
-    stop: jest.fn(),
-    cancel: jest.fn(),
-  },
-}));
+jest.mock('../services/gpsTracking');
 
 const api = activities as jest.Mocked<typeof activities>;
-const gps = gpsTrackingService as jest.Mocked<typeof gpsTrackingService>;
+const gps = watchPosition as jest.MockedFunction<typeof watchPosition>;
 const user = { id: 'u1' } as any;
 
 describe('mapStore', () => {
@@ -61,51 +52,74 @@ describe('mapStore', () => {
 });
 
 describe('recordingStore', () => {
-  const session = { points: [], totalDistance: 0 } as any;
+  const state = () => useRecordingStore.getState();
+  const stopWatching = jest.fn();
+  let emit: (lat: number, altitude?: number) => void;
 
   beforeEach(() => {
     jest.useFakeTimers();
     jest.clearAllMocks();
-    gps.getSession.mockReturnValue(session);
-    gps.stop.mockResolvedValue(session);
-    useRecordingStore.getState().cancelRecording();
+    gps.mockImplementation(async (onPoint) => {
+      emit = (lat, altitude_m = 0) =>
+        onPoint({ lat, lng: 4, altitude_m, speed_ms: 3, heart_rate: null, timestamp: new Date() });
+      return stopWatching;
+    });
   });
   afterEach(() => {
-    useRecordingStore.getState().cancelRecording();
+    state().cancelRecording();
     jest.useRealTimers();
   });
 
-  it('counts the seconds while recording, pauses and resumes', async () => {
-    const state = () => useRecordingStore.getState();
+  it('accumulates distance and climb, ignoring GPS noise', async () => {
+    await state().startRecording('run');
+    emit(45, 100);
+    emit(45.000001, 100); // 0,1 m : bruit
+    emit(45.001, 110);
+    emit(45.002, 90);
+    expect(state().session!.points).toHaveLength(3);
+    expect(state().session!.totalDistance).toBeCloseTo(222, 0);
+    expect(state().session!.totalElevation).toBe(10);
+  });
+
+  it('counts neither time nor points while paused', async () => {
     await state().startRecording('run');
     jest.advanceTimersByTime(3000);
-    expect(state()).toMatchObject({ status: 'tracking', activityType: 'run', elapsedSeconds: 3 });
-    expect(state().session).not.toBe(session); // copie, pour que l'écran se rafraîchisse
     state().pauseRecording();
+    state().pauseRecording();
+    emit(45);
     jest.advanceTimersByTime(5000);
     expect(state()).toMatchObject({ status: 'paused', elapsedSeconds: 3 });
+    expect(state().session!.points).toHaveLength(0);
     state().resumeRecording();
+    state().resumeRecording();
+    emit(45);
     jest.advanceTimersByTime(2000);
-    expect(state().elapsedSeconds).toBe(5);
+    expect(state()).toMatchObject({ status: 'tracking', elapsedSeconds: 5 });
+    expect(state().session!.points).toHaveLength(1);
   });
 
-  it('stops and cancels', async () => {
-    await useRecordingStore.getState().startRecording('ride');
-    await expect(useRecordingStore.getState().stopRecording()).resolves.toBe(session);
-    expect(useRecordingStore.getState().status).toBe('completed');
-    useRecordingStore.getState().cancelRecording();
-    expect(useRecordingStore.getState()).toMatchObject({ status: 'idle', session: null });
+  it('keeps the session on stop and releases the GPS', async () => {
+    await state().startRecording('hike');
+    await expect(state().startRecording('hike')).rejects.toThrow('already active');
+    state().stopRecording();
+    jest.advanceTimersByTime(5000);
+    expect(stopWatching).toHaveBeenCalledTimes(1);
+    expect(state()).toMatchObject({ status: 'completed', elapsedSeconds: 0, session: { type: 'hike' } });
   });
 
-  it('reports a start failure', async () => {
-    gps.startSession.mockRejectedValueOnce(new Error('denied'));
-    await expect(useRecordingStore.getState().startRecording('run')).rejects.toThrow('denied');
+  it('drops everything on cancel', async () => {
+    await state().startRecording('ride');
+    state().cancelRecording();
+    emit(45);
+    expect(stopWatching).toHaveBeenCalled();
+    expect(state()).toMatchObject({ status: 'idle', session: null });
+    expect(() => state().stopRecording()).toThrow('No active session');
   });
 
-  it('has no session copy when the GPS has none', async () => {
-    gps.getSession.mockReturnValue(null);
-    await useRecordingStore.getState().startRecording('run');
-    expect(useRecordingStore.getState().session).toBeNull();
+  it('stays idle when the GPS cannot start', async () => {
+    gps.mockRejectedValueOnce(new Error('denied'));
+    await expect(state().startRecording('run')).rejects.toThrow('denied');
+    expect(state().status).toBe('idle');
   });
 });
 

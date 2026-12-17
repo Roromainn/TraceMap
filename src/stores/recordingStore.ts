@@ -1,121 +1,107 @@
 import { create } from 'zustand';
-import { gpsTrackingService, TrackingSession, TrackingStatus } from '../services/gpsTracking';
+import { watchPosition } from '../services/gpsTracking';
+import type { ActivityType, TrackPoint } from '../utils/activity';
+import { calculateDistance } from '../utils/geo';
+
+export interface RecordingSession {
+  type: ActivityType;
+  startTime: Date;
+  points: TrackPoint[];
+  totalDistance: number;
+  totalElevation: number;
+}
 
 interface RecordingState {
-  status: TrackingStatus;
-  activityType: 'run' | 'ride' | 'hike' | 'other' | null;
-  session: TrackingSession | null;
+  status: 'idle' | 'tracking' | 'paused' | 'completed';
+  session: RecordingSession | null;
   elapsedSeconds: number;
-  timerInterval: NodeJS.Timeout | null;
-  
-  // Actions
-  startRecording: (activityType: 'run' | 'ride' | 'hike' | 'other') => Promise<void>;
+  startRecording: (type: ActivityType) => Promise<void>;
   pauseRecording: () => void;
   resumeRecording: () => void;
-  stopRecording: () => Promise<TrackingSession>;
+  stopRecording: () => void;
   cancelRecording: () => void;
 }
 
-/** Copie de la session GPS en cours, pour que l'écran suive distance et tracé. */
-function liveSession(): TrackingSession | null {
-  const session = gpsTrackingService.getSession();
-  return session ? { ...session, points: [...session.points] } : null;
+/** En dessous, le déplacement entre deux mesures est du bruit GPS. */
+const MIN_STEP_M = 2;
+
+function withPoint(session: RecordingSession, point: TrackPoint): RecordingSession {
+  const last = session.points[session.points.length - 1];
+  if (!last) return { ...session, points: [point] };
+  const step = calculateDistance(last.lat, last.lng, point.lat, point.lng);
+  if (step < MIN_STEP_M) return session;
+  return {
+    ...session,
+    points: [...session.points, point],
+    totalDistance: session.totalDistance + step,
+    totalElevation: session.totalElevation + Math.max(0, point.altitude_m - last.altitude_m),
+  };
 }
 
-export const useRecordingStore = create<RecordingState>((set, get) => ({
-  status: 'idle',
-  activityType: null,
-  session: null,
-  elapsedSeconds: 0,
-  timerInterval: null,
+export const useRecordingStore = create<RecordingState>((set, get) => {
+  let stopWatching: (() => void) | null = null;
+  let timer: ReturnType<typeof setInterval> | null = null;
+  let starting = false;
 
-  startRecording: async (activityType) => {
-    try {
-      await gpsTrackingService.startSession(activityType);
-      
+  const stopTimer = () => {
+    if (timer) clearInterval(timer);
+    timer = null;
+  };
+  const startTimer = () => {
+    stopTimer();
+    timer = setInterval(() => set((state) => ({ elapsedSeconds: state.elapsedSeconds + 1 })), 1000);
+  };
+  const release = () => {
+    stopTimer();
+    stopWatching?.();
+    stopWatching = null;
+  };
+
+  return {
+    status: 'idle',
+    session: null,
+    elapsedSeconds: 0,
+
+    startRecording: async (type) => {
+      if (starting || stopWatching) throw new Error('Session already active');
+      starting = true;
+      try {
+        stopWatching = await watchPosition((point) => {
+          const { status, session } = get();
+          if (status === 'tracking' && session) set({ session: withPoint(session, point) });
+        });
+      } finally {
+        starting = false;
+      }
       set({
         status: 'tracking',
-        activityType,
         elapsedSeconds: 0,
-        session: liveSession(),
+        session: { type, startTime: new Date(), points: [], totalDistance: 0, totalElevation: 0 },
       });
+      startTimer();
+    },
 
-      // Start timer
-      const interval = setInterval(() => {
-        set((state) => ({
-          elapsedSeconds: state.elapsedSeconds + 1,
-          session: liveSession(),
-        }));
-      }, 1000);
+    pauseRecording: () => {
+      if (get().status !== 'tracking') return;
+      stopTimer();
+      set({ status: 'paused' });
+    },
 
-      set({ timerInterval: interval });
-    } catch (error: any) {
-      console.error('[RecordingStore] Start error:', error);
-      throw error;
-    }
-  },
+    resumeRecording: () => {
+      if (get().status !== 'paused') return;
+      startTimer();
+      set({ status: 'tracking' });
+    },
 
-  pauseRecording: () => {
-    const { timerInterval } = get();
-    if (timerInterval) {
-      clearInterval(timerInterval);
-    }
-    
-    gpsTrackingService.pause();
-    
-    set({
-      status: 'paused',
-      timerInterval: null,
-    });
-  },
+    stopRecording: () => {
+      if (!get().session) throw new Error('No active session');
+      release();
+      set({ status: 'completed' });
+    },
 
-  resumeRecording: () => {
-    gpsTrackingService.resume();
-    
-    const interval = setInterval(() => {
-      set((state) => ({
-        elapsedSeconds: state.elapsedSeconds + 1,
-        session: liveSession(),
-      }));
-    }, 1000);
-
-    set({
-      status: 'tracking',
-      timerInterval: interval,
-    });
-  },
-
-  stopRecording: async () => {
-    const { timerInterval } = get();
-    if (timerInterval) {
-      clearInterval(timerInterval);
-    }
-
-    const session = await gpsTrackingService.stop();
-    
-    set({
-      status: 'completed',
-      session,
-      timerInterval: null,
-    });
-
-    return session;
-  },
-
-  cancelRecording: () => {
-    const { timerInterval } = get();
-    if (timerInterval) {
-      clearInterval(timerInterval);
-    }
-    
-    gpsTrackingService.cancel();
-    
-    set({
-      status: 'idle',
-      activityType: null,
-      session: null,
-      elapsedSeconds: 0,
-      timerInterval: null,
-    });
-  },
-}));
+    cancelRecording: () => {
+      release();
+      set({ status: 'idle', session: null, elapsedSeconds: 0 });
+    },
+  };
+});
