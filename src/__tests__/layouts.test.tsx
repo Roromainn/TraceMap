@@ -84,17 +84,17 @@ describe('sign in and sign up', () => {
     signIn.mockRejectedValueOnce(new Error('Network request failed'));
     fill(<SignInScreen />, 'Sign In');
     await waitFor(() => expect(alert).toHaveBeenCalledWith('Sign In Error', expect.stringMatching(/cannot reach/i)));
-    expect(signIn).toHaveBeenCalledWith(' a@b.test ', 'x');
+    expect(signIn).toHaveBeenCalledWith(' a@b.test ', 'x'); // le store retire les espaces
   });
 
   it('asks to confirm the e-mail after sign up', async () => {
     fill(<SignUpScreen />, 'Sign Up');
     await waitFor(() => expect(alert).toHaveBeenCalledWith('Check your email', expect.any(String)));
-    expect(signUp).toHaveBeenCalledWith('a@b.test', 'x');
+    expect(signUp).toHaveBeenCalledWith(' a@b.test ', 'x');
   });
 
   it('says nothing when the account is signed in at once, and shows errors', async () => {
-    signUp.mockImplementationOnce(async () => useSessionStore.setState({ session: {} as any }));
+    signUp.mockResolvedValueOnce(true);
     fill(<SignUpScreen />, 'Sign Up');
     await waitFor(() => expect(signUp).toHaveBeenCalled());
     expect(alert).not.toHaveBeenCalled();

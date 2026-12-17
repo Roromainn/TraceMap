@@ -132,7 +132,8 @@ describe('sessionStore', () => {
   it('signs in and out', async () => {
     auth.signInWithPassword.mockResolvedValue({ data, error: null });
     auth.signOut.mockResolvedValue({ error: null });
-    await useSessionStore.getState().signIn('a@b.test', 'x');
+    await useSessionStore.getState().signIn(' a@b.test ', 'x');
+    expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'a@b.test', password: 'x' });
     expect(useSessionStore.getState().user).toBe(user);
     await useSessionStore.getState().signOut();
     expect(useSessionStore.getState().user).toBeNull();

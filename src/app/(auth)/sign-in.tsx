@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { SignInForm } from '../../components/auth/SignInForm';
+import { AuthForm } from '../../components/auth/AuthForm';
+import { useSessionStore } from '../../stores/sessionStore';
 import { colors } from '../../utils/colors';
 import { Link } from 'expo-router';
 
@@ -9,7 +10,11 @@ export default function SignInScreen() {
     <View style={styles.container}>
       <Text style={styles.title} accessibilityRole="header">Welcome to TraceMap</Text>
       
-      <SignInForm />
+      <AuthForm
+        submitLabel="Sign In"
+        errorTitle="Sign In Error"
+        onSubmit={useSessionStore((state) => state.signIn)}
+      />
       
       <View style={styles.footer}>
         <Text>Don't have an account? </Text>

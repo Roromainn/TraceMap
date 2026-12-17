@@ -1,19 +1,24 @@
 import React, { useState } from 'react';
 import { View, TextInput, StyleSheet, Alert, TouchableOpacity, Text } from 'react-native';
-import { useSessionStore } from '../../stores/sessionStore';
 import { colors } from '../../utils/colors';
 import { errorMessage } from '../../utils/errors';
 
-export function SignInForm() {
+interface AuthFormProps {
+  submitLabel: string;
+  errorTitle: string;
+  passwordPlaceholder?: string;
+  onSubmit: (email: string, password: string) => Promise<void>;
+}
+
+export function AuthForm({ submitLabel, errorTitle, passwordPlaceholder = 'Password', onSubmit }: AuthFormProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { signIn } = useSessionStore();
 
-  const handleSignIn = async () => {
+  const handleSubmit = async () => {
     try {
-      await signIn(email, password);
-    } catch (error: any) {
-      Alert.alert('Sign In Error', errorMessage(error));
+      await onSubmit(email, password);
+    } catch (error) {
+      Alert.alert(errorTitle, errorMessage(error));
     }
   };
 
@@ -30,14 +35,14 @@ export function SignInForm() {
       />
       <TextInput
         style={styles.input}
-        placeholder="Password"
+        placeholder={passwordPlaceholder}
         accessibilityLabel="Password"
         value={password}
         onChangeText={setPassword}
         secureTextEntry
       />
-      <TouchableOpacity style={styles.button} onPress={handleSignIn} accessibilityRole="button">
-        <Text style={styles.buttonText}>Sign In</Text>
+      <TouchableOpacity style={styles.button} onPress={handleSubmit} accessibilityRole="button">
+        <Text style={styles.buttonText}>{submitLabel}</Text>
       </TouchableOpacity>
     </View>
   );

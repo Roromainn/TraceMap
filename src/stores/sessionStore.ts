@@ -8,7 +8,8 @@ interface SessionState {
   isLoading: boolean;
   setSession: (data: { user: User | null; session: Session | null }) => void;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string) => Promise<void>;
+  /** Renvoie false quand l'adresse doit être confirmée avant de pouvoir se connecter. */
+  signUp: (email: string, password: string) => Promise<boolean>;
   signOut: () => Promise<void>;
 }
 
@@ -19,7 +20,7 @@ export const useSessionStore = create<SessionState>((set) => ({
   setSession: ({ user, session }) => set({ user, session, isLoading: false }),
   signIn: async (email, password) => {
     const { data, error } = await supabase.auth.signInWithPassword({
-      email,
+      email: email.trim(),
       password,
     });
     if (error) throw error;
@@ -27,14 +28,14 @@ export const useSessionStore = create<SessionState>((set) => ({
   },
   signUp: async (email, password) => {
     const { data, error } = await supabase.auth.signUp({
-      email,
+      email: email.trim(),
       password,
     });
     if (error) throw error;
     // Sans session, l'e-mail doit d'abord être confirmé : on reste déconnecté.
-    if (data.session) {
-      set({ user: data.user, session: data.session, isLoading: false });
-    }
+    if (!data.session) return false;
+    set({ user: data.user, session: data.session, isLoading: false });
+    return true;
   },
   signOut: async () => {
     const { error } = await supabase.auth.signOut();

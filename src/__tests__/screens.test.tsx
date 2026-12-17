@@ -127,7 +127,6 @@ describe('ProfileScreen', () => {
     expect(signOut).not.toHaveBeenCalled();
     await answer('Se déconnecter');
     expect(signOut).toHaveBeenCalled();
-    expect(router.replace).toHaveBeenCalledWith('/(auth)/sign-in');
   });
 
   it('falls back when there is no user', () => {

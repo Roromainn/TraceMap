@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert } from 'react-native';
-import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSessionStore } from '../../stores/sessionStore';
 import { useSettingsStore } from '../../stores/settingsStore';
@@ -9,7 +8,6 @@ import { colors } from '../../utils/colors';
 import { SPEED_UNITS } from '../../utils/units';
 
 export default function ProfileScreen() {
-  const router = useRouter();
   const { user, signOut } = useSessionStore();
   const { speedUnit, setSpeedUnit } = useSettingsStore();
   const { getMonthlyDistance } = useMapStore();
@@ -26,8 +24,8 @@ export default function ProfileScreen() {
           style: 'destructive',
           onPress: async () => {
             setShowUnitSelector(false);
+            // La redirection est faite par le garde d'authentification (app/_layout).
             await signOut();
-            router.replace('/(auth)/sign-in');
           },
         },
       ]
