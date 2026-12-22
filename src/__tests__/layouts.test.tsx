@@ -31,10 +31,12 @@ describe('root layout', () => {
 
   it('sends a signed-out visitor to sign in', () => {
     route.segments = ['(tabs)'];
-    startWith(null);
+    startWith(null);
+    useMapStore.setState({ dateFilter: { preset: '7d' } });
     render(<RootLayout />).unmount();
     expect(router.replace).toHaveBeenCalledWith('/(auth)/sign-in');
-    expect(unsubscribe).toHaveBeenCalled();
+    expect(unsubscribe).toHaveBeenCalled();
+    expect(useMapStore.getState().dateFilter).toEqual({ preset: 'all' });
   });
 
   it('sends a signed-in user to the tabs', () => {

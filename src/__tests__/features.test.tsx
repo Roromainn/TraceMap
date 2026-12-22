@@ -150,6 +150,19 @@ describe('DateFilterBar', () => {
   });
 });
 
+describe('two filter bars', () => {
+  it('shows on one the dates typed on the other', () => {
+    const screen = render(<><DateFilterBar /><DateFilterBar /></>);
+    fireEvent.press(screen.getAllByText('Dates')[0]);
+    const [first, second] = screen.getAllByLabelText(/^Du/);
+    fireEvent.changeText(first, '01/06/2026');
+    expect(second.props.value).toBe('01/06/2026');
+    fireEvent.changeText(first, '01/06/20');
+    expect(first.props.value).toBe('01/06/20');
+    expect(second.props.value).toBe('');
+  });
+});
+
 describe('MapScreen', () => {
   it('says when there is nothing to show', () => {
     const screen = render(<MapScreen />);

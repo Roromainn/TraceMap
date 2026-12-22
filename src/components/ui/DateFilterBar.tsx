@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { useMapStore } from '../../stores/mapStore';
 import { DatePreset, DATE_PRESETS, parseDate } from '../../utils/dateFilter';
@@ -9,6 +9,15 @@ export function DateFilterBar() {
   const { dateFilter, setDateFilter } = useMapStore();
   const [from, setFrom] = useState(dateFilter.from?.toLocaleDateString('fr-FR') ?? '');
   const [to, setTo] = useState(dateFilter.to?.toLocaleDateString('fr-FR') ?? '');
+
+  // Le fil et la carte ont chacun leur barre : une date saisie sur l'une doit apparaître sur l'autre.
+  // Une saisie incomplète (aucune date) est laissée telle quelle.
+  useEffect(() => {
+    const follow = (date: Date | null | undefined) => (text: string) =>
+      parseDate(text)?.getTime() === date?.getTime() ? text : date?.toLocaleDateString('fr-FR') ?? '';
+    setFrom(follow(dateFilter.from));
+    setTo(follow(dateFilter.to));
+  }, [dateFilter.from, dateFilter.to]);
 
   const choose = (preset: DatePreset) =>
     setDateFilter(preset === 'custom' ? { preset, from: parseDate(from), to: parseDate(to) } : { preset });

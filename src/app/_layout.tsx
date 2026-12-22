@@ -3,7 +3,9 @@ import { Stack, useRootNavigationState, useRouter, useSegments } from 'expo-rout
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastProvider } from '../contexts/ToastContext';
 import { supabase } from '../services/supabase';
-import { useSessionStore } from '../stores/sessionStore';
+import { useSessionStore } from '../stores/sessionStore';
+import { useMapStore } from '../stores/mapStore';
+import { ALL_DATES } from '../utils/dateFilter';
 
 /** Restaure la session Supabase et redirige selon l'état de connexion. */
 function useAuthGate() {
@@ -15,7 +17,9 @@ function useAuthGate() {
   useEffect(() => {
     // Émet INITIAL_SESSION à l'abonnement, puis chaque connexion/déconnexion.
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession({ user: session?.user ?? null, session });
+      setSession({ user: session?.user ?? null, session });
+      // La période choisie ne doit pas suivre au compte suivant.
+      if (!session) useMapStore.getState().setDateFilter(ALL_DATES);
     });
     return () => data.subscription.unsubscribe();
   }, [setSession]);
