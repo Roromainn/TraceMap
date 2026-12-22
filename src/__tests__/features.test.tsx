@@ -18,7 +18,7 @@ import { inMonth, monthGrid, monthlyTotals, totals } from '../utils/trends';
 import { exportFileName, toGPX, toTCX } from '../utils/exportFormats';
 import { downsample, previewOf } from '../utils/track';
 import { computeSplits, distancesAlong, speedProfile } from '../utils/activityAnalysis';
-import { formatElevation, toDistance } from '../utils/units';
+import { formatElevation, toDistance, toElevation } from '../utils/units';
 import { formatDistance } from '../utils/format';
 import { boundsOf } from '../components/map/mapStyle';
 import { router } from './helpers/routerMock';
@@ -187,6 +187,14 @@ describe('SpeedChart', () => {
 });
 
 describe('StatsScreen', () => {
+  it('converts the elevation change to feet', () => {
+    useSettingsStore.setState({ speedUnit: 'mph' });
+    useMapStore.setState({ activities: [activity('a', new Date())] });
+    const { elevation_m } = useMapStore.getState().activities[0].stats;
+    const screen = render(<StatsScreen />);
+    expect(screen.getByText(`+${toElevation(elevation_m, 'mph').toFixed(0)}`)).toBeTruthy();
+  });
+
   it('shows the calendar, the month and the trends', () => {
     const now = new Date();
     useMapStore.setState({ activities: [activity('a', new Date(now.getFullYear(), now.getMonth(), 1, 9))] });

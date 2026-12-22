@@ -6,7 +6,7 @@ import { VictoryBar, VictoryChart, VictoryAxis } from 'victory-native';
 import { useMapStore } from '../../stores/mapStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { inMonth, monthGrid, monthlyTotals, Totals } from '../../utils/trends';
-import { distanceUnit, formatElevation, toDistance } from '../../utils/units';
+import { distanceUnit, formatElevation, toDistance, toElevation } from '../../utils/units';
 import { formatDistance, formatDuration } from '../../utils/format';
 import { colors } from '../../utils/colors';
 
@@ -52,7 +52,8 @@ export default function StatsScreen() {
   const distance = (totals: Totals) => toDistance(totals.distance_m, speedUnit);
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <View style={styles.container}>
+      <ScrollView contentContainerStyle={styles.content}>
       <Text style={styles.title} accessibilityRole="header">Statistiques</Text>
 
       <View style={styles.card}>
@@ -101,12 +102,12 @@ export default function StatsScreen() {
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.month} accessibilityRole="header">Ce mois-ci</Text>
+        <Text style={styles.cardTitle} accessibilityRole="header">Ce mois-ci</Text>
         <View style={styles.week}>
           {trend('Sorties', String(current.count), delta(current.count - previous.count))}
           {trend(distanceUnit(speedUnit), distance(current).toFixed(1), delta(distance(current) - distance(previous), 1))}
           {trend('Durée', formatDuration(current.duration_s), delta((current.duration_s - previous.duration_s) / 60) + ' min')}
-          {trend('Dénivelé', formatElevation(current.elevation_m, speedUnit), delta(current.elevation_m - previous.elevation_m))}
+          {trend('Dénivelé', formatElevation(current.elevation_m, speedUnit), delta(toElevation(current.elevation_m, speedUnit) - toElevation(previous.elevation_m, speedUnit)))}
         </View>
       </View>
 
@@ -116,7 +117,7 @@ export default function StatsScreen() {
         accessibilityRole="image"
         accessibilityLabel={`Distance sur six mois : ${months.map((m) => `${monthName(m.month)} ${distance(m).toFixed(1)} ${distanceUnit(speedUnit)}`).join(', ')}`}
       >
-        <Text style={styles.month}>Distance sur 6 mois ({distanceUnit(speedUnit)})</Text>
+        <Text style={styles.cardTitle}>Distance sur 6 mois ({distanceUnit(speedUnit)})</Text>
         <VictoryChart height={200} width={320} padding={{ top: 20, bottom: 40, left: 50, right: 20 }} domainPadding={24}>
           <VictoryAxis tickFormat={months.map((m) => m.month.toLocaleDateString('fr-FR', { month: 'short' }))} />
           <VictoryAxis dependentAxis />
@@ -127,16 +128,18 @@ export default function StatsScreen() {
         </VictoryChart>
       </View>
     </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surface },
-  content: { padding: 16, paddingTop: 50, paddingBottom: 32, gap: 16 },
+  container: { flex: 1, backgroundColor: colors.surface, paddingTop: 34 },
+  content: { padding: 16, paddingBottom: 32, gap: 16 },
   title: { fontSize: 28, fontWeight: '800', color: colors.onSurface },
   card: { backgroundColor: colors.white, borderRadius: 24, padding: 12 },
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   month: { fontSize: 16, fontWeight: '800', color: colors.onSurface, textTransform: 'capitalize', padding: 4 },
+  cardTitle: { fontSize: 16, fontWeight: '800', color: colors.onSurface, padding: 4 },
   arrow: { width: 48, height: 48, justifyContent: 'center', alignItems: 'center' },
   week: { flexDirection: 'row' },
   weekday: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '700', color: colors.onSurfaceVariant },
