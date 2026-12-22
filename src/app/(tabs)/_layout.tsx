@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
@@ -70,6 +70,13 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="map"
+        options={{
+          title: 'Map',
+          tabBarIcon: ({ color }: any) => <MaterialIcons name="map" size={24} color={color} />,
+        }}
+      />
+      <Tabs.Screen
         name="record"
         options={{
           title: 'Record',
@@ -80,6 +87,13 @@ export default function TabsLayout() {
               color={color}
             />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="stats"
+        options={{
+          title: 'Stats',
+          tabBarIcon: ({ color }: any) => <MaterialIcons name="bar-chart" size={24} color={color} />,
         }}
       />
       <Tabs.Screen
@@ -121,7 +135,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: Dimensions.get('window').width / 3,
   },
   tabLabel: {
     fontSize: 12,

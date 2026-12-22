@@ -5,14 +5,18 @@ import { useMapStore } from '../../stores/mapStore';
 import { useToast } from '../../contexts/ToastContext';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
-import { formatSpeed } from '../../utils/units';
+import { distanceUnit, elevationUnit, formatSpeed, SPEED_UNITS, toDistance, toElevation } from '../../utils/units';
+import { useSettingsStore } from '../../stores/settingsStore';
+import { filterByDate } from '../../utils/dateFilter';
+import { DateFilterBar } from '../../components/ui/DateFilterBar';
 import { formatDistance, formatDuration } from '../../utils/format';
 import { ACTIVITY_TYPES } from '../../utils/activity';
 import { ImportButton } from '../../components/ui/ImportButton';
 import { parseGPX } from '../../services/gpxParser';
 
 export default function FeedScreen() {
-  const { activities, loadActivities, addActivity } = useMapStore();
+  const { activities, dateFilter, loadActivities, addActivity } = useMapStore();
+  const { speedUnit } = useSettingsStore();
   const router = useRouter();
   const { showInfo, showSuccess, showError } = useToast();
 
@@ -44,8 +48,9 @@ export default function FeedScreen() {
   };
 
   // Stats summary
-  const totalDistance = activities.reduce((sum, a) => sum + a.stats.distance_m, 0);
-  const totalElevation = activities.reduce((sum, a) => (a.stats.elevation_m || 0) + sum, 0);
+  const shown = filterByDate(activities, dateFilter);
+  const totalDistance = shown.reduce((sum, a) => sum + a.stats.distance_m, 0);
+  const totalElevation = shown.reduce((sum, a) => (a.stats.elevation_m || 0) + sum, 0);
 
   if (activities.length === 0) {
     return (
@@ -80,7 +85,8 @@ export default function FeedScreen() {
       </View>
 
       <FlatList
-        data={activities}
+        data={shown}
+        ListEmptyComponent={<Text style={styles.emptySubtitle}>Aucune activité sur la période</Text>}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <TouchableOpacity
@@ -111,7 +117,7 @@ export default function FeedScreen() {
             {/* Metrics Grid */}
             <View style={styles.metricsGrid}>
               <View style={styles.metric}>
-                <Text style={styles.metricValue}>{formatDistance(item.stats.distance_m)}</Text>
+                <Text style={styles.metricValue}>{formatDistance(item.stats.distance_m, speedUnit)}</Text>
                 <Text style={styles.metricLabel}>Distance</Text>
               </View>
               <View style={[styles.metric, styles.metricBorder]}>
@@ -119,8 +125,8 @@ export default function FeedScreen() {
                 <Text style={styles.metricLabel}>Time</Text>
               </View>
               <View style={styles.metric}>
-                <Text style={styles.metricValue}>{formatSpeed(item.stats.avg_speed_ms, 'min_km')}</Text>
-                <Text style={styles.metricLabel}>Pace</Text>
+                <Text style={styles.metricValue}>{formatSpeed(item.stats.avg_speed_ms, speedUnit)}</Text>
+                <Text style={styles.metricLabel}>{speedUnit === 'km_h' || speedUnit === 'mph' ? SPEED_UNITS[speedUnit].short : 'Pace'}</Text>
               </View>
             </View>
 
@@ -146,19 +152,22 @@ export default function FeedScreen() {
         }
         ListHeaderComponent={
           <View style={styles.statsSection}>
-            <Text style={styles.statsTitle}>All time</Text>
+            <Text style={styles.statsTitle}>{dateFilter.preset === 'all' ? 'All time' : 'Période choisie'}</Text>
             <Text accessibilityRole="header" style={styles.statsSubtitle}>Activity Feed</Text>
             <View style={styles.bentoStats}>
               <View style={styles.bentoCard}>
                 <MaterialIcons name="speed" size={24} color={colors.primary} style={{ marginBottom: 12 }} />
-                <Text style={styles.bentoValue}>{totalDistance > 0 ? (totalDistance / activities.length / 1000).toFixed(1) : '0'}</Text>
-                <Text style={styles.bentoLabel}>Avg distance (km)</Text>
+                <Text style={styles.bentoValue}>{totalDistance > 0 ? toDistance(totalDistance / shown.length, speedUnit).toFixed(1) : '0'}</Text>
+                <Text style={styles.bentoLabel}>Avg distance ({distanceUnit(speedUnit)})</Text>
               </View>
               <View style={styles.bentoCard}>
                 <MaterialIcons name="flag" size={24} color={colors.primary} style={{ marginBottom: 12 }} />
-                <Text style={styles.bentoValue}>{totalElevation.toFixed(0)}</Text>
-                <Text style={styles.bentoLabel}>Elevation Gain (m)</Text>
+                <Text style={styles.bentoValue}>{toElevation(totalElevation, speedUnit).toFixed(0)}</Text>
+                <Text style={styles.bentoLabel}>Elevation Gain ({elevationUnit(speedUnit)})</Text>
               </View>
+            </View>
+            <View style={styles.filter}>
+              <DateFilterBar />
             </View>
           </View>
         }
@@ -231,6 +240,9 @@ const styles = StyleSheet.create({
     color: colors.onSurface,
     letterSpacing: -1,
     marginBottom: 20,
+  },
+  filter: {
+    marginTop: 16,
   },
   bentoStats: {
     flexDirection: 'row',

@@ -1,4 +1,4 @@
-import { getActivity, listActivities, saveActivity } from '../services/activities';
+import { deleteActivity, getActivity, listActivities, saveActivity, updateActivity } from '../services/activities';
 import { calls, queueResults, resetSupabaseMock, supabase } from './helpers/supabaseMock';
 import { parsedActivity } from './helpers/fixtures';
 
@@ -64,6 +64,35 @@ describe('listActivities', () => {
     await expect(listActivities()).resolves.toEqual([]);
     queueResults({ error: new Error('denied') });
     await expect(listActivities()).rejects.toThrow('denied');
+  });
+});
+
+describe('pagination and changes', () => {
+  const rows = (n: number) => Array.from({ length: n }, () => row);
+
+  it('reads every activity and every point, 1000 at a time', async () => {
+    queueResults({ data: rows(1000) }, { data: rows(3) });
+    await expect(listActivities()).resolves.toHaveLength(1003);
+    expect(calls.filter((c) => c.method === 'range').map((c) => c.args)).toEqual([[0, 999], [1000, 1999]]);
+
+    queueResults({ data: row }, { data: Array(1000).fill({ timestamp: row.started_at }) }, { data: [{ timestamp: row.started_at }] });
+    await expect(getActivity('a1')).resolves.toMatchObject({ points: { length: 1001 } });
+  });
+
+  it('stores a light preview of the track', async () => {
+    queueResults({ data: row });
+    await saveActivity(parsedActivity(1000), 'x', 'recording');
+    expect(inserted()[0].preview).toHaveLength(200);
+    expect(inserted()[0].preview[0]).toEqual([4, 45]);
+  });
+
+  it('updates and deletes, reporting errors', async () => {
+    await updateActivity('a1', { title: 'Soir', type: 'ride' });
+    await deleteActivity('a1');
+    expect(calls.map((c) => c.method)).toEqual(expect.arrayContaining(['update', 'delete']));
+    queueResults({ error: new Error('u') }, { error: new Error('d') });
+    await expect(updateActivity('a1', { title: 'x', type: 'run' })).rejects.toThrow('u');
+    await expect(deleteActivity('a1')).rejects.toThrow('d');
   });
 });
 

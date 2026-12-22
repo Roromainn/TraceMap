@@ -5,7 +5,7 @@ import { useSessionStore } from '../../stores/sessionStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useMapStore } from '../../stores/mapStore';
 import { colors } from '../../utils/colors';
-import { SPEED_UNITS } from '../../utils/units';
+import { distanceUnit, SPEED_UNITS, toDistance } from '../../utils/units';
 
 export default function ProfileScreen() {
   const { user, signOut } = useSessionStore();
@@ -66,8 +66,8 @@ export default function ProfileScreen() {
             <Text style={styles.goalSubtitle}>{now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</Text>
           </View>
           <View style={styles.goalValue}>
-            <Text style={styles.goalNumber}>{monthlyDistance.toFixed(1)}</Text>
-            <Text style={styles.goalUnit}>KM</Text>
+            <Text style={styles.goalNumber}>{toDistance(monthlyDistance * 1000, speedUnit).toFixed(1)}</Text>
+            <Text style={styles.goalUnit}>{distanceUnit(speedUnit).toUpperCase()}</Text>
           </View>
         </View>
       </View>

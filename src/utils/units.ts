@@ -7,6 +7,25 @@ export const SPEED_UNITS: Record<SpeedUnit, { short: string; long: string }> = {
   mph: { short: 'mph', long: 'mph' },
 };
 
+export const METERS_PER_MILE = 1609.34;
+const FEET_PER_METER = 3.28084;
+
+/** Le choix de vitesse en miles entraîne distances en miles et altitudes en pieds. */
+export const isImperial = (unit: SpeedUnit) => unit === 'min_mile' || unit === 'mph';
+
+export const distanceUnit = (unit: SpeedUnit) => (isImperial(unit) ? 'mi' : 'km');
+export const elevationUnit = (unit: SpeedUnit) => (isImperial(unit) ? 'ft' : 'm');
+
+/** Longueur d'un « kilomètre » ou d'un « mile », en mètres. */
+export const distanceStep = (unit: SpeedUnit) => (isImperial(unit) ? METERS_PER_MILE : 1000);
+
+export const toDistance = (meters: number, unit: SpeedUnit) => meters / distanceStep(unit);
+export const toElevation = (meters: number, unit: SpeedUnit) =>
+  isImperial(unit) ? meters * FEET_PER_METER : meters;
+
+export const formatElevation = (meters: number, unit: SpeedUnit) =>
+  `${toElevation(meters, unit).toFixed(0)} ${elevationUnit(unit)}`;
+
 /** Allure en « 5:30 », ou « --:-- » sans déplacement. */
 export function formatPace(seconds: number): string {
   if (!(seconds > 0) || !isFinite(seconds)) return '--:--';
@@ -21,7 +40,7 @@ export function formatSpeed(speedMs: number, unit: SpeedUnit): string {
     case 'min_km':
       return formatPace(1000 / speedMs);
     case 'min_mile':
-      return formatPace(1609.34 / speedMs);
+      return formatPace(METERS_PER_MILE / speedMs);
     case 'km_h':
       return (Math.max(0, speedMs) * 3.6).toFixed(1);
     case 'mph':

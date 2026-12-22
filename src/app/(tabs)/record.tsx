@@ -9,13 +9,15 @@ import { TerrainMap } from '../../components/map/TerrainMap';
 import { colors } from '../../utils/colors';
 import { ACTIVITY_TYPES, ActivityType } from '../../utils/activity';
 import { formatTimer } from '../../utils/format';
-import { formatSpeed } from '../../utils/units';
+import { distanceUnit, elevationUnit, formatSpeed, SPEED_UNITS, toDistance, toElevation } from '../../utils/units';
+import { useSettingsStore } from '../../stores/settingsStore';
 
 
 export default function RecordScreen() {
   const router = useRouter();
   const { showSuccess, showError } = useToast();
   const { addActivity } = useMapStore();
+  const { speedUnit } = useSettingsStore();
   
   const {
     status,
@@ -38,12 +40,12 @@ export default function RecordScreen() {
     points: session.points,
   } : null;
 
-  const distanceKm = stats ? (stats.distance / 1000).toFixed(2) : '0.00';
-  const elevationM = stats ? stats.elevation.toFixed(0) : '0';
+  const distanceText = stats ? toDistance(stats.distance, speedUnit).toFixed(2) : '0.00';
+  const elevationText = stats ? toElevation(stats.elevation, speedUnit).toFixed(0) : '0';
   
   // En dessous de 20 m, l'allure ne veut encore rien dire.
   const paceStr = stats && elapsedSeconds > 0 && stats.distance >= 20
-    ? formatSpeed(stats.distance / elapsedSeconds, 'min_km')
+    ? formatSpeed(stats.distance / elapsedSeconds, speedUnit)
     : '--:--';
 
   const trackPoints = stats?.points ?? [];
@@ -220,16 +222,16 @@ export default function RecordScreen() {
 
         <View style={styles.statsGrid}>
           <View style={styles.statBox} accessible>
-            <Text style={styles.statValue}>{distanceKm}</Text>
-            <Text style={styles.statLabel}>km</Text>
+            <Text style={styles.statValue}>{distanceText}</Text>
+            <Text style={styles.statLabel}>{distanceUnit(speedUnit)}</Text>
           </View>
           <View style={[styles.statBox, styles.statBorder]} accessible>
             <Text style={styles.statValue}>{paceStr}</Text>
-            <Text style={styles.statLabel}>min/km</Text>
+            <Text style={styles.statLabel}>{SPEED_UNITS[speedUnit].short}</Text>
           </View>
           <View style={styles.statBox} accessible>
-            <Text style={styles.statValue}>{elevationM}</Text>
-            <Text style={styles.statLabel}>elev m</Text>
+            <Text style={styles.statValue}>{elevationText}</Text>
+            <Text style={styles.statLabel}>elev {elevationUnit(speedUnit)}</Text>
           </View>
         </View>
 
@@ -289,8 +291,8 @@ export default function RecordScreen() {
 
               <View style={styles.summaryStats}>
                 <View style={styles.summaryStat} accessible>
-                  <Text style={styles.summaryStatValue}>{distanceKm}</Text>
-                  <Text style={styles.summaryStatLabel}>Distance (km)</Text>
+                  <Text style={styles.summaryStatValue}>{distanceText}</Text>
+                  <Text style={styles.summaryStatLabel}>Distance ({distanceUnit(speedUnit)})</Text>
                 </View>
                 <View style={styles.summaryStat} accessible>
                   <Text style={styles.summaryStatValue}>{formatTimer(elapsedSeconds)}</Text>
@@ -298,11 +300,11 @@ export default function RecordScreen() {
                 </View>
                 <View style={styles.summaryStat} accessible>
                   <Text style={styles.summaryStatValue}>{paceStr}</Text>
-                  <Text style={styles.summaryStatLabel}>Pace</Text>
+                  <Text style={styles.summaryStatLabel}>{SPEED_UNITS[speedUnit].short}</Text>
                 </View>
                 <View style={styles.summaryStat} accessible>
-                  <Text style={styles.summaryStatValue}>{elevationM}</Text>
-                  <Text style={styles.summaryStatLabel}>Elevation (m)</Text>
+                  <Text style={styles.summaryStatValue}>{elevationText}</Text>
+                  <Text style={styles.summaryStatLabel}>Elevation ({elevationUnit(speedUnit)})</Text>
                 </View>
               </View>
             </ScrollView>

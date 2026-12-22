@@ -8,7 +8,10 @@ import { ElevationChart } from '../../components/activity/ElevationChart';
 import { HRZonesChart } from '../../components/activity/HRZonesChart';
 import { HREvolutionChart } from '../../components/activity/HREvolutionChart';
 import { computeSplits } from '../../utils/activityAnalysis';
-import { formatPace } from '../../utils/units';
+import { distanceStep, formatPace, formatElevation, isImperial } from '../../utils/units';
+import { SpeedChart } from '../../components/activity/SpeedChart';
+import { ActivityActions } from '../../components/activity/ActivityActions';
+import { useSettingsStore } from '../../stores/settingsStore';
 import ReplayPlayer from '../../components/activity/ReplayPlayer';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
@@ -18,6 +21,8 @@ export default function ActivityDetailScreen() {
   const router = useRouter();
   const [activity, setActivity] = useState<Activity | null>(null);
   const [loading, setLoading] = useState(true);
+  const [tilted, setTilted] = useState(false);
+  const { speedUnit } = useSettingsStore();
 
   useEffect(() => {
     if (!id) return;
@@ -56,7 +61,18 @@ export default function ActivityDetailScreen() {
       {/* Map */}
       <View style={styles.mapContainer} accessible accessibilityLabel="Carte du parcours">
         {activity.points.length >= 2 ? (
-          <TerrainMap points={activity.points} />
+          <>
+            <TerrainMap points={activity.points} tilted={tilted} />
+            <TouchableOpacity
+              style={styles.tiltButton}
+              onPress={() => setTilted(!tilted)}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: tilted }}
+              accessibilityLabel="Vue inclinée"
+            >
+              <MaterialIcons name="3d-rotation" size={24} color={tilted ? colors.primary : colors.onSurface} />
+            </TouchableOpacity>
+          </>
         ) : (
           <View style={styles.mapPlaceholder}>
             <MaterialIcons name="map" size={48} color={colors.outline} />
@@ -99,11 +115,20 @@ export default function ActivityDetailScreen() {
               />
             </View>
 
+      <ActivityActions activity={activity} onEdited={setActivity} onDeleted={() => router.back()} />
+
       {/* Elevation Chart */}
       {activity.points.length > 0 && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle} accessibilityRole="header">📈 Profil d'élévation</Text>
           <ElevationChart points={activity.points} />
+        </View>
+      )}
+
+      {activity.points.length >= 2 && (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle} accessibilityRole="header">⚡ Vitesse</Text>
+          <SpeedChart points={activity.points} />
         </View>
       )}
 
@@ -134,30 +159,32 @@ export default function ActivityDetailScreen() {
       {/* Splits Section */}
       {activity.points.length > 0 && (
         <View style={styles.splitsSection}>
-          <Text style={styles.sectionTitle} accessibilityRole="header">🏃 Km Splits</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">🏃 {isImperial(speedUnit) ? 'Mile' : 'Km'} Splits</Text>
           <View style={styles.splitsHeader}>
-            <Text style={styles.splitHeaderLabel}>Kilometer</Text>
+            <Text style={styles.splitHeaderLabel}>{isImperial(speedUnit) ? 'Mile' : 'Kilometer'}</Text>
             <Text style={styles.splitHeaderLabel}>Pace</Text>
             <Text style={styles.splitHeaderLabel}>Elev</Text>
             <Text style={styles.splitHeaderLabel}>HR</Text>
           </View>
           <View style={styles.splitsList}>
-            {computeSplits(activity.points).map((split, _, all) => {
+            {computeSplits(activity.points, distanceStep(speedUnit)).map((split, _, all) => {
               // Le tronçon final, partiel, ne peut pas être « le plus rapide ».
               const fullPaces = all.filter((s) => !s.partial).map((s) => s.pace_s);
               const isFastest = !split.partial && split.pace_s === Math.min(...fullPaces);
               const paceTotal = Math.round(split.pace_s);
               const elevation = Math.round(split.elevation_m);
+              const climb = `${elevation > 0 ? '+' : ''}${formatElevation(elevation, speedUnit)}`;
+              const unitName = isImperial(speedUnit) ? 'Mile' : 'Kilomètre';
 
               return (
                 <View
                   key={split.index}
                   style={[styles.splitRow, isFastest && styles.splitRowFastest]}
                   accessible
-                  accessibilityLabel={`Kilomètre ${split.index + 1}, allure ${Math.floor(paceTotal / 60)} minutes ${paceTotal % 60}, dénivelé ${elevation} mètres, fréquence cardiaque ${split.avg_hr ?? 'inconnue'}${isFastest ? ', le plus rapide' : ''}`}
+                  accessibilityLabel={`${unitName} ${split.index + 1}, allure ${Math.floor(paceTotal / 60)} minutes ${paceTotal % 60}, dénivelé ${climb}, fréquence cardiaque ${split.avg_hr ?? 'inconnue'}${isFastest ? ', le plus rapide' : ''}`}
                 >
                   <Text style={[styles.splitIndex, isFastest && styles.splitIndexFastest]}>
-                    {!split.partial ? split.index + 1 : (split.distance_m / 1000).toFixed(2)}
+                    {!split.partial ? split.index + 1 : (split.distance_m / distanceStep(speedUnit)).toFixed(2)}
                   </Text>
                   <View style={styles.splitPaceContainer}>
                     <Text style={[styles.splitPace, isFastest && styles.splitPaceFastest]}>
@@ -166,8 +193,7 @@ export default function ActivityDetailScreen() {
                     {isFastest && <Text style={styles.fastestLabel}>Fastest</Text>}
                   </View>
                   <Text style={[styles.splitElev, isFastest && styles.splitValueFastest]}>
-                    {elevation > 0 ? '+' : ''}
-                    {elevation}m
+                    {climb}
                   </Text>
                   <Text style={[styles.splitHR, isFastest && styles.splitValueFastest]}>{split.avg_hr ?? '-'}</Text>
                 </View>
@@ -237,6 +263,18 @@ const styles = StyleSheet.create({
   mapContainer: {
     height: 250,
     width: '100%',
+  },
+  tiltButton: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    elevation: 4,
   },
   mapPlaceholder: {
     flex: 1,

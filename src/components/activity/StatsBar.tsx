@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { colors } from '../../utils/colors';
 import { useSettingsStore } from '../../stores/settingsStore';
-import { formatSpeed, SPEED_UNITS } from '../../utils/units';
+import { formatElevation, formatSpeed, SPEED_UNITS } from '../../utils/units';
 import { formatDistance, formatDuration } from '../../utils/format';
 
 interface StatsBarProps {
@@ -18,7 +18,7 @@ export function StatsBar({ distance_m, duration_s, elevation_m, avg_speed_ms }: 
   return (
     <View style={styles.container}>
       <View style={styles.stat}>
-        <Text style={styles.value}>{formatDistance(distance_m)}</Text>
+        <Text style={styles.value}>{formatDistance(distance_m, speedUnit)}</Text>
         <Text style={styles.label}>Distance</Text>
       </View>
       <View style={styles.divider} />
@@ -28,7 +28,7 @@ export function StatsBar({ distance_m, duration_s, elevation_m, avg_speed_ms }: 
       </View>
       <View style={styles.divider} />
       <View style={styles.stat}>
-        <Text style={styles.value}>{elevation_m.toFixed(0)} m</Text>
+        <Text style={styles.value}>{formatElevation(elevation_m, speedUnit)}</Text>
         <Text style={styles.label}>Dénivelé ↑</Text>
       </View>
       <View style={styles.divider} />

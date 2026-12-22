@@ -17,6 +17,8 @@ jest.mock('@maplibre/maplibre-react-native', () => {
       Camera: stub('map-camera'),
       ShapeSource: stub('map-source'),
       LineLayer: stub('map-line'),
+      CircleLayer: stub('map-circle'),
+      HeatmapLayer: stub('map-heat'),
     },
   };
 });
@@ -26,11 +28,14 @@ jest.mock('victory-native', () => {
   const Pass = ({ children }) => React.createElement(React.Fragment, null, children);
   // Les graphiques ne sont pas dessinés, mais leurs formateurs sont appelés.
   const Axis = ({ tickFormat }) => {
-    if (tickFormat) tickFormat(1);
+    if (typeof tickFormat === 'function') tickFormat(1);
     return null;
   };
   return { VictoryChart: Pass, VictoryAxis: Axis, VictoryBar: () => null, VictoryLine: () => null, VictoryArea: () => null };
 });
+
+jest.mock('expo-file-system', () => ({ cacheDirectory: 'file:///cache/', writeAsStringAsync: jest.fn() }));
+jest.mock('expo-sharing', () => ({ isAvailableAsync: jest.fn(async () => true), shareAsync: jest.fn() }));
 
 // Les journaux de l'application ne doivent pas noyer le résultat des tests.
 jest.spyOn(console, 'log').mockImplementation(() => {});

@@ -1,0 +1,34 @@
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
+import { VictoryLine, VictoryChart, VictoryAxis } from 'victory-native';
+import { colors } from '../../utils/colors';
+
+const axisStyle = {
+  axis: { stroke: colors.lightGray },
+  tickLabels: { fill: colors.darkGray, fontSize: 10 },
+};
+
+interface LineChartProps {
+  data: Array<{ x: number; y: number }>;
+  testID: string;
+  label: string;
+}
+
+export function LineChart({ data, testID, label }: LineChartProps) {
+  return (
+    <View style={styles.container} testID={testID} accessible accessibilityRole="image" accessibilityLabel={label}>
+      <VictoryChart height={200} width={350} padding={{ top: 20, bottom: 40, left: 50, right: 20 }}>
+        <VictoryAxis style={axisStyle} />
+        <VictoryAxis dependentAxis style={axisStyle} />
+        <VictoryLine data={data} style={{ data: { stroke: colors.primary, strokeWidth: 2 } }} />
+      </VictoryChart>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: colors.white,
+    paddingVertical: 16,
+  },
+});

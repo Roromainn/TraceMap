@@ -4,6 +4,9 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
 import { speedAt } from '../../utils/activityAnalysis';
 import type { TrackPoint } from '../../utils/activity';
+import { formatElevation, formatSpeed, SPEED_UNITS } from '../../utils/units';
+import { useSettingsStore } from '../../stores/settingsStore';
+import { TerrainMap } from '../map/TerrainMap';
 
 interface ReplayPlayerProps {
   points: TrackPoint[];
@@ -14,6 +17,7 @@ export default function ReplayPlayer({ points }: ReplayPlayerProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const { speedUnit } = useSettingsStore();
 
   const totalPoints = points.length;
   const progress = totalPoints > 0 ? (currentIndex / totalPoints) * 100 : 0;
@@ -31,20 +35,11 @@ export default function ReplayPlayer({ points }: ReplayPlayerProps) {
   useEffect(() => {
     if (isPlaying && currentIndex < totalPoints - 1) {
       intervalRef.current = setInterval(() => {
-        setCurrentIndex((prev) => {
-          const next = prev + 1;
-          if (next >= totalPoints) {
-            setIsPlaying(false);
-            if (intervalRef.current) {
-              clearInterval(intervalRef.current);
-            }
-            return prev;
-          }
-
-
-          return next;
-        });
+        setCurrentIndex((prev) => Math.min(prev + 1, totalPoints - 1));
       }, 1000 / playbackSpeed);
+    } else if (isPlaying) {
+      // Arrivé au bout : le bouton redevient « lecture ».
+      setIsPlaying(false);
     }
 
     return () => {
@@ -98,6 +93,12 @@ export default function ReplayPlayer({ points }: ReplayPlayerProps) {
 
   return (
     <View style={styles.container}>
+      {totalPoints >= 2 && (
+        <View style={styles.map} accessible accessibilityLabel="Position sur la carte">
+          <TerrainMap points={points} marker={currentPoint} />
+        </View>
+      )}
+
       {/* Progress Bar */}
       <View style={styles.progressContainer}>
         <View
@@ -121,7 +122,7 @@ export default function ReplayPlayer({ points }: ReplayPlayerProps) {
           <View style={styles.statItem} accessible>
             <MaterialIcons name="speed" size={16} color={colors.primary} />
             <Text style={styles.statValue}>
-              {currentSpeed === null ? '--' : (currentSpeed * 3.6).toFixed(1)} km/h
+              {currentSpeed === null ? '--' : formatSpeed(currentSpeed, speedUnit)} {SPEED_UNITS[speedUnit].short}
             </Text>
           </View>
           {currentPoint.heart_rate && (
@@ -132,7 +133,7 @@ export default function ReplayPlayer({ points }: ReplayPlayerProps) {
           )}
           <View style={styles.statItem} accessible>
             <MaterialIcons name="trending-up" size={16} color={colors.primary} />
-            <Text style={styles.statValue}>{currentPoint.altitude_m.toFixed(0)}m</Text>
+            <Text style={styles.statValue}>{formatElevation(currentPoint.altitude_m, speedUnit)}</Text>
           </View>
         </View>
       )}
@@ -173,6 +174,11 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     gap: 16,
+  },
+  map: {
+    height: 220,
+    borderRadius: 12,
+    overflow: 'hidden',
   },
   progressContainer: {
     gap: 8,

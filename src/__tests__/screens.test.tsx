@@ -10,6 +10,7 @@ import { useRecordingStore } from '../stores/recordingStore';
 import { useSessionStore } from '../stores/sessionStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { getActivity } from '../services/activities';
+import { ActivityActions } from '../components/activity/ActivityActions';
 import { parseGPX } from '../services/gpxParser';
 import { route, router } from './helpers/routerMock';
 import { parsedActivity, trackPoints } from './helpers/fixtures';
@@ -258,7 +259,14 @@ describe('ActivityDetailScreen', () => {
     expect(screen.getAllByText('150 bpm').length).toBeGreaterThan(0);
     expect(screen.getByLabelText(/Kilomètre 1, allure 3 minutes/)).toBeTruthy();
     expect(screen.getAllByLabelText(/le plus rapide/)).toHaveLength(1);
-    expect(screen.getByTestId('map-view')).toBeTruthy();
+    expect(screen.getAllByTestId('map-view')).toHaveLength(2); // trace et replay
+    fireEvent.press(screen.getByLabelText('Vue inclinée'));
+    expect(screen.getByLabelText('Vue inclinée').props.accessibilityState).toEqual({ checked: true });
+    const actions = screen.UNSAFE_getByType(ActivityActions);
+    act(() => actions.props.onEdited({ ...actions.props.activity, title: 'Renommée' }));
+    expect(screen.getByText('Renommée')).toBeTruthy();
+    act(() => actions.props.onDeleted());
+    expect(router.back).toHaveBeenCalled();
   });
 
   it('copes with an activity without points or heart rate', async () => {

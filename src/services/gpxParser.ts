@@ -1,8 +1,16 @@
 import { XMLParser } from 'fast-xml-parser';
 import { calculateDistance } from '../utils/geo';
 import { averageHeartRate } from '../utils/activityAnalysis';
-import type { ActivityData } from '../utils/activity';
+import type { ActivityData, ActivityType } from '../utils/activity';
 
+/** Le texte libre ou le code Strava de <type>, ramené à nos types. */
+function activityType(raw: unknown): ActivityType {
+  const value = String(raw ?? '').toLowerCase();
+  if (/run|course|^9$/.test(value)) return 'run';
+  if (/rid|cycl|bik|velo|vélo|^1$/.test(value)) return 'ride';
+  if (/hik|walk|rando|march|^4$|^10$/.test(value)) return 'hike';
+  return 'other';
+}
 
 /**
  * Extract heart rate from GPX track point extensions.
@@ -77,13 +85,16 @@ export async function parseGPX(gpxContent: string): Promise<ActivityData> {
     throw new Error('Invalid GPX: No track points found');
   }
 
+  // Sans horodatage, tous les points prennent la même heure : durée et vitesse valent 0.
+  const fallbackTime = new Date(result.gpx.metadata?.time ?? Date.now());
+
   // Base points (without speed yet)
   const rawPoints = allTrackPoints.map((pt: any) => ({
     lat: parseFloat(pt['@_lat']),
     lng: parseFloat(pt['@_lon']),
     altitude_m: pt.ele != null ? parseFloat(pt.ele) : 0,
     heart_rate: extractHeartRate(pt),
-    timestamp: pt.time ? new Date(pt.time) : new Date(),
+    timestamp: pt.time ? new Date(pt.time) : fallbackTime,
   }));
 
   // Calculate speed per point from consecutive positions
@@ -136,8 +147,8 @@ export async function parseGPX(gpxContent: string): Promise<ActivityData> {
       duration_s: Math.round(activeDuration), // Use active duration instead of total elapsed time
       avg_speed_ms: avgSpeed,
       avg_hr: avgHr,
-      started_at: points[0]?.timestamp || new Date(),
-      type: 'other',
+      started_at: points[0].timestamp,
+      type: activityType(Array.isArray(trk) ? trk[0]?.type : trk.type),
     },
     points,
   };

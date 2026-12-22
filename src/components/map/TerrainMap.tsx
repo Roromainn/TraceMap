@@ -1,39 +1,26 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import MapLibreGL from '@maplibre/maplibre-react-native';
+import { boundsOf, MAP_STYLE_URL } from './mapStyle';
 import type { TrackPoint } from '../../utils/activity';
-
-const MAPTILER_TOKEN = process.env.EXPO_PUBLIC_MAPTILER_TOKEN;
-const MAP_STYLE_URL = `https://api.maptiler.com/maps/outdoor-v2/style.json?key=${MAPTILER_TOKEN}`;
-
-/** Marge autour de la trace, en degrés. */
-const MARGIN = 0.005;
 
 type Position = Pick<TrackPoint, 'lat' | 'lng' | 'altitude_m'>;
 
-function boundsOf(points: Position[]) {
-  const lngs = points.map((p) => p.lng);
-  const lats = points.map((p) => p.lat);
-  return {
-    ne: [Math.max(...lngs) + MARGIN, Math.max(...lats) + MARGIN],
-    sw: [Math.min(...lngs) - MARGIN, Math.min(...lats) - MARGIN],
-  };
+interface TerrainMapProps {
+  points: Position[];
+  /** Position mise en évidence, par exemple celle du replay. */
+  marker?: Position;
+  /** Vue inclinée. */
+  tilted?: boolean;
 }
 
 /** Carte cadrée sur une trace d'au moins un point ; la ligne apparaît dès deux points. */
-export function TerrainMap({ points }: { points: Position[] }) {
+export function TerrainMap({ points, marker, tilted = false }: TerrainMapProps) {
+  // Mémorisé : un cadrage recalculé à chaque rendu relancerait l'animation de la caméra.
+  const bounds = useMemo(() => boundsOf(points.map((p) => [p.lng, p.lat])), [points]);
+
   return (
     <MapLibreGL.MapView style={{ flex: 1 }} mapStyle={MAP_STYLE_URL}>
-      <MapLibreGL.Camera
-        bounds={{
-          ...boundsOf(points),
-          paddingTop: 80,
-          paddingBottom: 80,
-          paddingLeft: 40,
-          paddingRight: 40,
-        }}
-        animationMode="flyTo"
-        animationDuration={900}
-      />
+      <MapLibreGL.Camera bounds={bounds} pitch={tilted ? 60 : 0} animationMode="flyTo" animationDuration={900} />
       {points.length >= 2 && (
         <MapLibreGL.ShapeSource
           id="trace-source"
@@ -49,6 +36,17 @@ export function TerrainMap({ points }: { points: Position[] }) {
           <MapLibreGL.LineLayer
             id="trace-layer"
             style={{ lineColor: '#F97316', lineWidth: 4, lineCap: 'round', lineJoin: 'round' }}
+          />
+        </MapLibreGL.ShapeSource>
+      )}
+      {marker && (
+        <MapLibreGL.ShapeSource
+          id="marker-source"
+          shape={{ type: 'Feature', geometry: { type: 'Point', coordinates: [marker.lng, marker.lat] }, properties: {} }}
+        >
+          <MapLibreGL.CircleLayer
+            id="marker-layer"
+            style={{ circleRadius: 8, circleColor: '#1F2937', circleStrokeColor: '#FFFFFF', circleStrokeWidth: 3 }}
           />
         </MapLibreGL.ShapeSource>
       )}

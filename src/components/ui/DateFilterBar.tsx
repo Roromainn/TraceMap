@@ -1,0 +1,88 @@
+import React, { useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { useMapStore } from '../../stores/mapStore';
+import { DatePreset, DATE_PRESETS, parseDate } from '../../utils/dateFilter';
+import { colors } from '../../utils/colors';
+
+/** Choix de la période affichée, partagé par le fil et la carte. */
+export function DateFilterBar() {
+  const { dateFilter, setDateFilter } = useMapStore();
+  const [from, setFrom] = useState(dateFilter.from?.toLocaleDateString('fr-FR') ?? '');
+  const [to, setTo] = useState(dateFilter.to?.toLocaleDateString('fr-FR') ?? '');
+
+  const choose = (preset: DatePreset) =>
+    setDateFilter(preset === 'custom' ? { preset, from: parseDate(from), to: parseDate(to) } : { preset });
+
+  const field = (label: string, value: string, onChange: (text: string) => void) => (
+    <TextInput
+      style={[styles.input, value !== '' && !parseDate(value) && styles.inputInvalid]}
+      value={value}
+      onChangeText={onChange}
+      placeholder={`${label} JJ/MM/AAAA`}
+      placeholderTextColor={colors.onSurfaceVariant}
+      accessibilityLabel={`${label}, au format jour, mois, année`}
+      keyboardType="numbers-and-punctuation"
+    />
+  );
+
+  return (
+    <View>
+      <View style={styles.row}>
+        {(Object.keys(DATE_PRESETS) as DatePreset[]).map((preset) => {
+          const selected = dateFilter.preset === preset;
+          return (
+            <TouchableOpacity
+              key={preset}
+              style={[styles.chip, selected && styles.chipSelected]}
+              onPress={() => choose(preset)}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+            >
+              <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{DATE_PRESETS[preset]}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+      {dateFilter.preset === 'custom' && (
+        <View style={styles.row}>
+          {field('Du', from, (text) => {
+            setFrom(text);
+            setDateFilter({ preset: 'custom', from: parseDate(text), to: parseDate(to) });
+          })}
+          {field('Au', to, (text) => {
+            setTo(text);
+            setDateFilter({ preset: 'custom', from: parseDate(from), to: parseDate(text) });
+          })}
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', gap: 8, marginBottom: 8 },
+  chip: {
+    flex: 1,
+    minHeight: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 24,
+    backgroundColor: colors.surfaceContainerLowest,
+    borderWidth: 1,
+    borderColor: colors.outlineVariant,
+  },
+  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipText: { fontSize: 12, fontWeight: '700', color: colors.onSurface },
+  chipTextSelected: { color: colors.onPrimary },
+  input: {
+    flex: 1,
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: colors.outline,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    backgroundColor: colors.white,
+    color: colors.onSurface,
+  },
+  inputInvalid: { borderColor: colors.error },
+});

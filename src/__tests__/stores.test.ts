@@ -16,7 +16,7 @@ const user = { id: 'u1' } as any;
 
 describe('mapStore', () => {
   const summary = (id: string, date: Date) =>
-    ({ id, title: id, stats: { ...parsedActivity().stats, started_at: date, distance_m: 2500 } });
+    ({ id, title: id, preview: [], stats: { ...parsedActivity().stats, started_at: date, distance_m: 2500 } });
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -55,6 +55,23 @@ describe('mapStore', () => {
     finishFirst([]);
     await first;
     expect(useMapStore.getState().activities.map((a) => a.id)).toEqual(['b']);
+  });
+
+  it('edits and removes an activity once the database agrees', async () => {
+    useMapStore.setState({ activities: [summary('a', new Date()), summary('b', new Date())] });
+    await useMapStore.getState().editActivity('a', { title: 'Soir', type: 'ride' });
+    expect(useMapStore.getState().activities[0]).toMatchObject({ title: 'Soir', stats: { type: 'ride' } });
+    await useMapStore.getState().removeActivity('a');
+    expect(useMapStore.getState().activities.map((a) => a.id)).toEqual(['b']);
+    api.deleteActivity.mockRejectedValueOnce(new Error('denied'));
+    await expect(useMapStore.getState().removeActivity('b')).rejects.toThrow('denied');
+    expect(useMapStore.getState().activities).toHaveLength(1);
+  });
+
+  it('remembers the date filter', () => {
+    useMapStore.getState().setDateFilter({ preset: '7d' });
+    expect(useMapStore.getState().dateFilter).toEqual({ preset: '7d' });
+    useMapStore.getState().setDateFilter({ preset: 'all' });
   });
 
   it('adds up the distance of the current month only', () => {

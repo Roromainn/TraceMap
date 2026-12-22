@@ -69,15 +69,52 @@ export interface Split {
   distance_m: number;
   /** Dernier tronçon, plus court qu'un kilomètre. */
   partial: boolean;
-  /** Secondes par kilomètre. */
+  /** Secondes par tronçon entier. */
   pace_s: number;
   /** Variation d'altitude entre le début et la fin du tronçon. */
   elevation_m: number;
   avg_hr: number | null;
 }
 
-/** Découpe la trace en kilomètres. Le dernier tronçon peut être partiel. */
-export function computeSplits(points: AnalysisPoint[]): Split[] {
+/** Distance cumulée (m) jusqu'à chaque point. */
+export function distancesAlong(points: Array<{ lat: number; lng: number }>): number[] {
+  let total = 0;
+  return points.map((p, i) => {
+    if (i > 0) total += calculateDistance(points[i - 1].lat, points[i - 1].lng, p.lat, p.lng);
+    return total;
+  });
+}
+
+/**
+ * Vitesse moyenne sur au plus `buckets` tronçons successifs, ce qui lisse le bruit du GPS.
+ * Les pauses ne comptent pas.
+ */
+export function speedProfile(points: AnalysisPoint[], buckets = 100) {
+  const size = Math.max(1, Math.ceil((points.length - 1) / buckets));
+  const profile: Array<{ distance_m: number; speed_ms: number }> = [];
+  let total = 0;
+  let distance = 0;
+  let duration = 0;
+  for (let i = 1; i < points.length; i++) {
+    const prev = points[i - 1];
+    const step = calculateDistance(prev.lat, prev.lng, points[i].lat, points[i].lng);
+    const dt = secondsBetween(prev, points[i]);
+    total += step;
+    if (dt > 0 && dt <= MAX_GAP_S) {
+      distance += step;
+      duration += dt;
+    }
+    if ((i % size === 0 || i === points.length - 1) && duration > 0) {
+      profile.push({ distance_m: total, speed_ms: distance / duration });
+      distance = 0;
+      duration = 0;
+    }
+  }
+  return profile;
+}
+
+/** Découpe la trace en tronçons de `length` mètres. Le dernier peut être partiel. */
+export function computeSplits(points: AnalysisPoint[], length = 1000): Split[] {
   const splits: Split[] = [];
   let distance = 0;
   let duration = 0;
@@ -89,7 +126,7 @@ export function computeSplits(points: AnalysisPoint[]): Split[] {
       index: splits.length,
       distance_m: distance,
       partial,
-      pace_s: (duration / distance) * 1000,
+      pace_s: (duration / distance) * length,
       elevation_m: endAltitude - startAltitude,
       avg_hr: averageHeartRate(splitPoints),
     });
@@ -106,7 +143,7 @@ export function computeSplits(points: AnalysisPoint[]): Split[] {
     distance += calculateDistance(prev.lat, prev.lng, point.lat, point.lng);
     if (dt > 0 && dt <= MAX_GAP_S) duration += dt;
     splitPoints.push(point);
-    if (distance >= 1000) close(point.altitude_m, false);
+    if (distance >= length) close(point.altitude_m, false);
   }
   // Un reliquat trop court donnerait une allure sans signification.
   if (distance >= 100) close(points[points.length - 1].altitude_m, true);

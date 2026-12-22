@@ -78,6 +78,17 @@ describe('charts', () => {
 });
 
 describe('ReplayPlayer', () => {
+  it('turns back to play once the end is reached', () => {
+    jest.useFakeTimers();
+    const screen = render(<ReplayPlayer points={trackPoints(3)} />);
+    fireEvent.press(screen.getByLabelText('Lire le parcours'));
+    act(() => jest.advanceTimersByTime(1000));
+    act(() => jest.advanceTimersByTime(1000));
+    act(() => jest.advanceTimersByTime(1000));
+    expect(screen.getByLabelText('Lire le parcours')).toBeTruthy();
+    jest.useRealTimers();
+  });
+
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
