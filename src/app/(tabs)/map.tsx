@@ -73,11 +73,13 @@ export default function MapScreen() {
         <MapLibreGL.MapView style={{ flex: 1 }} mapStyle={MAP_STYLE_URL}>
           <MapLibreGL.Camera bounds={bounds} pitch={tilted ? 60 : 0} animationMode="flyTo" animationDuration={900} />
           {heatmap ? (
-            <MapLibreGL.ShapeSource id="heat-source" shape={dots}>
+            // Des clés distinctes : sans elles, la source native des traces serait réutilisée.
+            <MapLibreGL.ShapeSource key="heat" id="heat-source" shape={dots}>
               <MapLibreGL.HeatmapLayer id="heat-layer" style={{ heatmapRadius: 14, heatmapOpacity: 0.8 }} />
             </MapLibreGL.ShapeSource>
           ) : (
             <MapLibreGL.ShapeSource
+              key="lines"
               id="all-traces-source"
               shape={lines}
               onPress={(event) => setSelectedId(event.features[0]?.properties?.id ?? null)}
