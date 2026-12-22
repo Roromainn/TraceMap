@@ -82,7 +82,7 @@ describe('tracks and units', () => {
   it('downsamples keeping both ends', () => {
     expect(downsample([1, 2, 3, 4, 5], 3)).toEqual([1, 3, 5]);
     expect(previewOf(trackPoints(2))).toEqual([[4, 45], [4, 45.000225]]);
-    expect(boundsOf([[4, 45], [5, 46]]).ne[0]).toBeCloseTo(5.005);
+    expect(boundsOf([[4, 45], [5, 46]]).ne[0]).toBeCloseTo(5.001);
   });
 
   it('measures distance, speed and splits', () => {

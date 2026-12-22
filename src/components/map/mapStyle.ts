@@ -4,7 +4,7 @@ const MAPTILER_TOKEN = process.env.EXPO_PUBLIC_MAPTILER_TOKEN;
 export const MAP_STYLE_URL = `https://api.maptiler.com/maps/outdoor-v2/style.json?key=${MAPTILER_TOKEN}`;
 
 /** Marge autour des traces, en degrés. */
-const MARGIN = 0.005;
+const MARGIN = 0.001;
 
 /** Cadrage d'un ensemble non vide de coordonnées. */
 export function boundsOf(coordinates: LngLat[] | number[][]) {
@@ -18,9 +18,9 @@ export function boundsOf(coordinates: LngLat[] | number[][]) {
   return {
     ne: [east + MARGIN, north + MARGIN],
     sw: [west - MARGIN, south - MARGIN],
-    paddingTop: 80,
-    paddingBottom: 80,
-    paddingLeft: 40,
-    paddingRight: 40,
+    paddingTop: 32,
+    paddingBottom: 32,
+    paddingLeft: 32,
+    paddingRight: 32,
   };
 }
