@@ -1,6 +1,6 @@
 # 🗺️ TraceMap
 
-**Visualize your adventures in 3D**
+**Visualize your adventures on the map**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-orange.svg)](https://opensource.org/licenses/MIT)
 [![Expo](https://img.shields.io/badge/Expo-000020?style=flat&logo=expo&logoColor=white)](https://expo.dev/)
@@ -14,67 +14,31 @@
 
 ## ✨ Features
 
-### 🎨 Beautiful Map Visualizations
-- **Multi-activity display** — See all your routes overlaid on a single map
-- **Color-coded traces** — Each activity gets a unique color for easy distinction
-- **Interactive map** — Pinch, zoom, rotate, and explore your adventures
+### 🗺️ Maps
+- **All your routes on one map**, one colour per activity; tap a trace to open it
+- **Heatmap** of the places you go most
+- **Tilted view** (perspective only: there is no 3D terrain)
+- **Replay** that moves along the route on the map, with speed, elevation and heart rate
 
-### 📊 Activity Analytics
-- **Detailed stats** — Distance, elevation gain, duration, average speed, heart rate
-- **Elevation profile** — Visualize climbs and descents
-- **Speed analysis** — Track your pace throughout the activity
-- **Heart rate zones** — See your training intensity distribution
-- **HR evolution** — Monitor heart rate changes over time
+### 📊 Activity analytics
+- Distance, duration, elevation gain, speed, heart rate
+- Elevation profile, speed chart, heart rate zones and evolution
+- Splits per kilometre or mile
 
-### 📁 GPX Import
-- **Universal format** — Import any `.gpx` file from Garmin, Strava, Komoot, etc.
-- **Garmin HR support** — Full heart rate data from `<ns3:hr>` tags
-- **Fast parsing** — Optimized to handle large activities (5000+ points)
+### 📅 Calendar and trends
+- Month calendar of your activities
+- This month against the previous one, and distance over six months
+- Date filter on the feed and the map: everything, 7, 30 or 90 days, or two dates
 
-### 🔐 Privacy First
-- **100% personal** — No social network, no data sharing
-- **Secure storage** — Supabase Row Level Security (RLS)
-- **Local authentication** — Email/password + Google OAuth
+### 📁 Recording, import, export
+- GPS recording with pause and resume
+- GPX import, with the activity type read from the file
+- Rename, change the type, delete
+- Export to GPX or TCX
 
-### ⚡ Performance Optimized
-- **Smart simplification** — Large traces automatically optimized for smooth rendering
-- **Lazy loading** — Activities load progressively to prevent blocking
-- **Offline-ready** — Map tiles cached for offline viewing
-
----
-
-## 📱 Screenshots
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center">
-        <b>🗺️ Map View</b><br/>
-        <i>All your activities at a glance</i>
-      </td>
-      <td align="center">
-        <b>📈 Activity Detail</b><br/>
-        <i>Comprehensive analytics</i>
-      </td>
-      <td align="center">
-        <b>💓 HR Analysis</b><br/>
-        <i>Training zones & evolution</i>
-      </td>
-    </tr>
-    <tr>
-      <td align="center">
-        <img src="https://via.placeholder.com/200x400/F97316/FFFFFF?text=Map+View" alt="Map View" width="200"/>
-      </td>
-      <td align="center">
-        <img src="https://via.placeholder.com/200x400/3B82F6/FFFFFF?text=Activity+Detail" alt="Activity Detail" width="200"/>
-      </td>
-      <td align="center">
-        <img src="https://via.placeholder.com/200x400/10B981/FFFFFF?text=HR+Analysis" alt="HR Analysis" width="200"/>
-      </td>
-    </tr>
-  </table>
-  <p><i>Screenshots are illustrative — actual app may vary</i></p>
-</div>
+### 🔐 Privacy
+- No social network, no data sharing
+- Email and password accounts, Supabase Row Level Security
 
 ---
 
@@ -82,207 +46,94 @@
 
 ### Prerequisites
 
-- **Node.js** 18+ ([Download](https://nodejs.org/))
-- **Expo CLI** (`npm install -g expo-cli`)
-- **Supabase account** ([Sign up free](https://supabase.com/))
-- **MapTiler API key** ([Get free key](https://www.maptiler.com/))
+- **Node.js** 18+
+- **Docker** (local Supabase database)
+- **Android Studio** (SDK, and a phone or an emulator)
+- A free [MapTiler](https://www.maptiler.com/) key
+
+The app uses native modules (MapLibre), so it does not run in Expo Go.
 
 ### Installation
 
 ```bash
-# Clone the repository
 git clone https://github.com/Roromainn/TraceMap.git
 cd TraceMap
-
-# Install dependencies
 npm install
-
-# Set up environment variables
 cp .env.example .env
-# Edit .env with your Supabase URL, anon key, and MapTiler token
-
-# Start the development server
-npm start
 ```
 
-### Supabase Setup
+Fill in `.env`:
 
-1. **Create a new project** at [supabase.com](https://supabase.com/)
+```env
+EXPO_PUBLIC_MAPTILER_TOKEN=your-maptiler-token
+EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+EXPO_PUBLIC_SUPABASE_ANON_KEY=key-shown-by-npx-supabase-status
+```
 
-2. **Run the SQL setup** (found in `supabase-setup.sql`):
-   ```sql
-   -- Creates tables: activities, activity_points
-   -- Enables Row Level Security (RLS)
-   -- Creates storage bucket: gpx-files
-   ```
+### Run
 
-3. **Update `.env`** with your credentials:
-   ```env
-   EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-   EXPO_PUBLIC_MAPTILER_TOKEN=your-maptiler-token
-   ```
+```bash
+npm run db        # starts Supabase and forwards it to the Android device
+npm run android   # builds and installs the app
+```
+
+After pulling new database changes, apply them with `npx supabase migration up`.
+
+### Tests
+
+```bash
+npm test -- --coverage
+npx tsc --noEmit
+```
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Layer | Technology | Purpose |
-|-------|------------|---------|
-| **Framework** | [Expo](https://expo.dev/) + [React Native](https://reactnative.dev/) | Cross-platform mobile app |
-| **Language** | [TypeScript](https://www.typescriptlang.org/) | Type-safe development |
-| **Maps** | [MapLibre GL](https://maplibre.org/) | Open-source vector maps |
-| **Tiles** | [MapTiler](https://www.maptiler.com/) | Outdoor map style + terrain |
-| **Backend** | [Supabase](https://supabase.com/) | PostgreSQL + Auth + Storage |
-| **GIS** | [PostGIS](https://postgis.net/) | Spatial data storage |
-| **State** | [Zustand](https://zustand-demo.pmnd.rs/) | Lightweight state management |
-| **Data** | [TanStack Query](https://tanstack.com/query) | Caching + synchronization |
-| **Charts** | [Victory Native](https://commerce.nearform.com/open-source/victory-native/) | Beautiful data visualizations |
-| **Parsing** | `fast-xml-parser` | GPX file parsing |
+| Layer | Technology |
+|-------|------------|
+| App | Expo, React Native, TypeScript |
+| Maps | MapLibre Native, MapTiler outdoor style |
+| Backend | Supabase (PostgreSQL, Auth) |
+| State | Zustand |
+| Charts | Victory Native |
+| GPX parsing | `fast-xml-parser` |
 
 ---
 
 ## 📂 Project Structure
 
 ```
-TraceMap/
-├── src/
-│   ├── app/                      # Expo Router (file-based routing)
-│   │   ├── (tabs)/               # Main app tabs
-│   │   │   ├── index.tsx         # Map screen
-│   │   │   ├── activities.tsx    # Activity list
-│   │   │   └── settings.tsx      # Settings & units
-│   │   ├── (auth)/               # Authentication screens
-│   │   │   └── index.tsx         # Login/Signup
-│   │   └── activity/[id].tsx     # Activity detail
-│   │
-│   ├── components/
-│   │   ├── map/
-│   │   │   ├── TerrainMap.tsx    # MapLibre wrapper
-│   │   │   └── TraceLayer.tsx    # GPX trace rendering
-│   │   ├── activity/
-│   │   │   ├── StatsBar.tsx      # Distance, elevation, speed
-│   │   │   ├── ElevationChart.tsx # Elevation profile
-│   │   │   ├── SpeedChart.tsx    # Speed over time
-│   │   │   ├── HRZonesChart.tsx  # HR zone distribution
-│   │   │   └── HREvolutionChart.tsx # HR evolution
-│   │   └── ui/
-│   │       ├── ImportButton.tsx  # GPX file picker
-│   │       └── Toast.tsx         # Notification system
-│   │
-│   ├── services/
-│   │   ├── supabase.ts           # Supabase client
-│   │   ├── gpxParser.ts          # GPX parsing (Garmin HR support)
-│   │   └── activities.ts         # CRUD operations
-│   │
-│   ├── stores/
-│   │   ├── mapStore.ts           # Map & activities state
-│   │   └── settingsStore.ts      # User preferences
-│   │
-│   └── utils/
-│       ├── colors.ts             # Color palette (orange theme)
-│       ├── geo.ts                # Distance, bbox calculations
-│       └── units.ts              # Speed unit conversion
-│
-├── docs/
-│   └── superpowers/
-│       ├── specs/                # Design specifications
-│       └── plans/                # Implementation plans
-│
-├── .env.example                  # Environment template
-├── supabase-setup.sql            # Database schema
-└── package.json                  # Dependencies
+src/
+├── app/            # Screens (Expo Router): auth, tabs (feed, map, record, stats, profile), activity detail
+├── components/     # map/, activity/, auth/, ui/
+├── services/       # Supabase, activities, GPS tracking, GPX parsing, export
+├── stores/         # Zustand stores
+├── utils/          # Units, formats, analysis, trends, date filter
+└── __tests__/
+supabase/migrations/   # Database schema
+docs/superpowers/      # Design spec and plan
 ```
 
----
-
-## 📊 Database Schema
-
-### `activities` Table
-
-| Column | Type | Description |
-|--------|------|-------------|
-| `id` | UUID | Primary key |
-| `user_id` | UUID | Owner (RLS enforced) |
-| `title` | TEXT | Activity name |
-| `type` | TEXT | `run`, `ride`, `hike`, `other` |
-| `started_at` | TIMESTAMPTZ | Start time |
-| `duration_s` | INTEGER | Duration in seconds |
-| `distance_m` | FLOAT | Distance in meters |
-| `elevation_m` | FLOAT | Elevation gain in meters |
-| `avg_speed_ms` | FLOAT | Average speed (m/s) |
-| `avg_hr` | INTEGER | Average heart rate (bpm) |
-| `trace` | GEOMETRY(LineStringZ) | GPS track with elevation |
-| `raw_file_path` | TEXT | Path to GPX file in Storage |
-
-### `activity_points` Table
-
-| Column | Type | Description |
-|--------|------|-------------|
-| `id` | BIGSERIAL | Primary key |
-| `activity_id` | UUID | Foreign key → activities |
-| `seq` | INTEGER | Point order (for sorting) |
-| `lat` | FLOAT | Latitude |
-| `lng` | FLOAT | Longitude |
-| `altitude_m` | FLOAT | Altitude in meters |
-| `speed_ms` | FLOAT | Instantaneous speed (m/s) |
-| `heart_rate` | INTEGER | Heart rate (bpm) |
-| `timestamp` | TIMESTAMPTZ | Point timestamp |
-
----
-
-## 🔧 Configuration
-
-### Environment Variables
-
-Create a `.env` file in the root directory:
-
-```env
-# Supabase
-EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-
-# MapTiler (for map tiles)
-EXPO_PUBLIC_MAPTILER_TOKEN=your-maptiler-token
-
-# Optional: Google OAuth (configure in Supabase Dashboard)
-# EXPO_PUBLIC_GOOGLE_CLIENT_ID=your-google-client-id
-```
-
-### Supported Units
-
-TraceMap supports multiple unit systems (configurable in Settings):
-
-| Type | Options |
-|------|---------|
-| **Speed** | min/km, km/h, min/mile, mph |
-| **Distance** | km, miles |
-| **Elevation** | meters, feet |
+The database has two tables, `activities` and `activity_points`; see `supabase/migrations/`.
 
 ---
 
 ## 🎯 Roadmap
 
-### ✅ Completed (v1.0)
-- [x] GPX import & parsing
-- [x] Multi-activity map display
-- [x] Activity detail with charts
-- [x] Supabase authentication
-- [x] Data persistence
-- [x] Heart rate analysis
-- [x] Unit preferences
+### ✅ Done
+- [x] Recording, GPX import, export to GPX/TCX
+- [x] Activity editing and deletion
+- [x] Trace map, heatmap, animated replay
+- [x] Charts, splits, heart rate analysis
+- [x] Calendar, trends, date filter
+- [x] Unit preferences (min/km, km/h, min/mile, mph)
 
-### 🚧 In Progress (v1.1)
-- [ ] 3D terrain visualization
-- [ ] Animated route replay
-- [ ] Activity heatmap
-
-### 📅 Planned (v1.2+)
-- [ ] Garmin Connect sync
-- [ ] Activity editing
-- [ ] Export to GPX/TCX
-- [ ] Calendar view
-- [ ] Performance trends
+### 📅 Not done
+- [ ] 3D terrain (MapLibre Native has no terrain layer)
+- [ ] Google sign-in (needs OAuth credentials)
+- [ ] Garmin Connect sync (needs Garmin developer access)
+- [ ] Offline maps
 
 ---
 
@@ -299,7 +150,7 @@ Contributions are welcome! Here's how you can help:
 ### Development Guidelines
 
 - **TypeScript** — All code must be typed
-- **TDD** — Write tests first when possible
+- **Tests** — Every function is covered by a test (enforced by CI)
 - **Performance** — Optimize for large activities (5000+ points)
 - **Privacy** — Never share user data
 
