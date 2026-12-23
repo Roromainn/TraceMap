@@ -7,6 +7,8 @@ import MapScreen from '../app/(tabs)/map';
 import StatsScreen from '../app/(tabs)/stats';
 import { DateFilterBar } from '../components/ui/DateFilterBar';
 import { ActivityActions } from '../components/activity/ActivityActions';
+import { VictoryChart } from 'victory-native';
+import { LineChart } from '../components/activity/LineChart';
 import { SpeedChart } from '../components/activity/SpeedChart';
 import { TerrainMap } from '../components/map/TerrainMap';
 import { useMapStore } from '../stores/mapStore';
@@ -189,6 +191,17 @@ describe('TerrainMap', () => {
     const points = trackPoints(3);
     const screen = render(<TerrainMap points={points} marker={points[1]} tilted />);
     expect(screen.getByTestId('map-circle')).toBeTruthy();
+  });
+});
+
+describe('LineChart', () => {
+  const domainOf = (ys: number[]) =>
+    render(<LineChart testID="c" label="c" data={ys.map((y, x) => ({ x, y }))} />)
+      .UNSAFE_getByType(VictoryChart).props.domain;
+
+  it('keeps one unit of height for a flat curve, and leaves the others alone', () => {
+    expect(domainOf([12, 12.000000001])).toEqual({ y: [11.5, 12.000000001 + 0.5] });
+    expect(domainOf([8, 12])).toBeUndefined();
   });
 });
 
