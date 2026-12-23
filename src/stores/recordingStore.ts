@@ -42,14 +42,21 @@ export const useRecordingStore = create<RecordingState>((set, get) => {
   let stopWatching: (() => void) | null = null;
   let timer: ReturnType<typeof setInterval> | null = null;
   let starting = false;
+  // La durée se lit sur l'horloge : écran éteint, les minuteurs JavaScript ne tournent plus.
+  let bankedMs = 0;
+  let resumedAt = 0;
 
+  const elapsed = () => Math.round((bankedMs + Date.now() - resumedAt) / 1000);
   const stopTimer = () => {
-    if (timer) clearInterval(timer);
+    if (!timer) return;
+    set({ elapsedSeconds: elapsed() });
+    bankedMs += Date.now() - resumedAt;
+    clearInterval(timer);
     timer = null;
   };
   const startTimer = () => {
-    stopTimer();
-    timer = setInterval(() => set((state) => ({ elapsedSeconds: state.elapsedSeconds + 1 })), 1000);
+    resumedAt = Date.now();
+    timer = setInterval(() => set({ elapsedSeconds: elapsed() }), 1000);
   };
   const release = () => {
     stopTimer();
@@ -73,6 +80,7 @@ export const useRecordingStore = create<RecordingState>((set, get) => {
       } finally {
         starting = false;
       }
+      bankedMs = 0;
       set({
         status: 'tracking',
         elapsedSeconds: 0,

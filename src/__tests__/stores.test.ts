@@ -127,6 +127,13 @@ describe('recordingStore', () => {
     expect(state().session!.points).toHaveLength(1);
   });
 
+  it('reads the duration from the clock, even when timers were frozen', async () => {
+    await state().startRecording('run');
+    jest.setSystemTime(Date.now() + 60_000); // écran éteint : aucun tic
+    state().stopRecording();
+    expect(state().elapsedSeconds).toBe(60);
+  });
+
   it('keeps the session on stop and releases the GPS', async () => {
     await state().startRecording('hike');
     await expect(state().startRecording('hike')).rejects.toThrow('already active');
