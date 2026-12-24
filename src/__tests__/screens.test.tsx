@@ -14,6 +14,7 @@ import { ActivityActions } from '../components/activity/ActivityActions';
 import { parseGPX } from '../services/gpxParser';
 import { route, router } from './helpers/routerMock';
 import { parsedActivity, trackPoints } from './helpers/fixtures';
+import { previewOf } from '../utils/track';
 import { deviceLanguage } from '../i18n';
 import { en } from '../i18n/en';
 import { fr } from '../i18n/fr';
@@ -55,6 +56,7 @@ describe('FeedScreen', () => {
     ...parsedActivity(),
     id,
     title: `sortie ${id}`,
+    preview: previewOf(parsedActivity().points),
     stats: { ...parsedActivity().stats, type, avg_speed_ms: speed, duration_s: duration },
   });
   beforeEach(() => useMapStore.setState({ ...store, activities: [] }));

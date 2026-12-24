@@ -12,6 +12,7 @@ import { DateFilterBar } from '../../components/ui/DateFilterBar';
 import { formatDistance, formatDuration } from '../../utils/format';
 import { ACTIVITY_TYPES } from '../../utils/activity';
 import { ImportButton } from '../../components/ui/ImportButton';
+import { RoutePreview } from '../../components/activity/RoutePreview';
 import { parseGPX } from '../../services/gpxParser';
 import { useI18n } from '../../i18n';
 
@@ -135,9 +136,7 @@ export default function FeedScreen() {
             {/* Map Thumbnail - Colored gradient card */}
             <View style={[styles.mapThumbnail, { backgroundColor: ACTIVITY_TYPES[item.stats.type].color }]}>
               <View style={styles.gradientOverlay} />
-              <View style={styles.thumbnailContent}>
-                <MaterialIcons name={ACTIVITY_TYPES[item.stats.type].icon} size={48} color={colors.white} style={{ opacity: 0.3 }} />
-              </View>
+              <RoutePreview trace={item.preview} type={item.stats.type} />
               <View style={styles.badge}>
                 <View style={styles.badgeDot} />
                 <Text style={styles.badgeText}>{t.types[item.stats.type].toUpperCase()}</Text>
@@ -365,11 +364,6 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     overflow: 'hidden',
     marginHorizontal: 20,
-  },
-  thumbnailContent: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   gradientOverlay: {
     ...StyleSheet.absoluteFillObject,
