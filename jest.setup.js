@@ -18,7 +18,6 @@ jest.mock('@maplibre/maplibre-react-native', () => {
       ShapeSource: stub('map-source'),
       LineLayer: stub('map-line'),
       CircleLayer: stub('map-circle'),
-      HeatmapLayer: stub('map-heat'),
     },
   };
 });

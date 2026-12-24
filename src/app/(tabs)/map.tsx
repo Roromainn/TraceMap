@@ -13,6 +13,21 @@ import { colors } from '../../utils/colors';
 /** Couleurs distinctes, reprises en boucle. */
 const PALETTE = ['#F97316', '#2563EB', '#059669', '#DC2626', '#7C3AED', '#DB2777', '#0891B2', '#4D7C0F'];
 
+type LineStyle = React.ComponentProps<typeof MapLibreGL.LineLayer>['style'];
+
+// Les deux styles fixent les mêmes propriétés : la couche native garde celles qu'on omet.
+const TRACE_STYLE: LineStyle = {
+  lineColor: ['get', 'color'],
+  lineWidth: 4,
+  lineOpacity: 1,
+  lineBlur: 0,
+  lineCap: 'round',
+  lineJoin: 'round',
+};
+
+/** Traits translucides qui se cumulent : plus un chemin est parcouru, plus il ressort. */
+const HEAT_STYLE: LineStyle = { ...TRACE_STYLE, lineColor: '#DC2626', lineWidth: 10, lineOpacity: 0.3, lineBlur: 3 };
+
 /** Toutes les traces de la période, ou leur carte de chaleur. */
 export default function MapScreen() {
   const router = useRouter();
@@ -22,7 +37,7 @@ export default function MapScreen() {
   const [tilted, setTilted] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const { lines, dots, bounds } = useMemo(() => {
+  const { lines, bounds } = useMemo(() => {
     const shown = filterByDate(activities, dateFilter).filter((a) => a.preview.length >= 2);
     const coordinates = shown.flatMap((a) => a.preview);
     return {
@@ -32,14 +47,6 @@ export default function MapScreen() {
           type: 'Feature' as const,
           geometry: { type: 'LineString' as const, coordinates: a.preview },
           properties: { id: a.id, color: PALETTE[i % PALETTE.length] },
-        })),
-      },
-      dots: {
-        type: 'FeatureCollection' as const,
-        features: coordinates.map((c) => ({
-          type: 'Feature' as const,
-          geometry: { type: 'Point' as const, coordinates: c },
-          properties: {},
         })),
       },
       bounds: coordinates.length ? boundsOf(coordinates) : undefined,
@@ -72,24 +79,13 @@ export default function MapScreen() {
       <View style={styles.map} accessible accessibilityLabel={`Carte de ${lines.features.length} parcours`}>
         <MapLibreGL.MapView style={{ flex: 1 }} mapStyle={MAP_STYLE_URL}>
           <MapLibreGL.Camera bounds={bounds} pitch={tilted ? 60 : 0} animationMode="flyTo" animationDuration={900} />
-          {heatmap ? (
-            // Des clés distinctes : sans elles, la source native des traces serait réutilisée.
-            <MapLibreGL.ShapeSource key="heat" id="heat-source" shape={dots}>
-              <MapLibreGL.HeatmapLayer id="heat-layer" style={{ heatmapRadius: 14, heatmapOpacity: 0.8 }} />
-            </MapLibreGL.ShapeSource>
-          ) : (
-            <MapLibreGL.ShapeSource
-              key="lines"
-              id="all-traces-source"
-              shape={lines}
-              onPress={(event) => setSelectedId(event.features[0]?.properties?.id ?? null)}
-            >
-              <MapLibreGL.LineLayer
-                id="all-traces-layer"
-                style={{ lineColor: ['get', 'color'], lineWidth: 4, lineCap: 'round', lineJoin: 'round' }}
-              />
-            </MapLibreGL.ShapeSource>
-          )}
+          <MapLibreGL.ShapeSource
+            id="all-traces-source"
+            shape={lines}
+            onPress={(event) => setSelectedId(event.features[0]?.properties?.id ?? null)}
+          >
+            <MapLibreGL.LineLayer id="all-traces-layer" style={heatmap ? HEAT_STYLE : TRACE_STYLE} />
+          </MapLibreGL.ShapeSource>
         </MapLibreGL.MapView>
         {lines.features.length === 0 && (
           <View style={styles.card}>

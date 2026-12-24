@@ -180,7 +180,7 @@ describe('MapScreen', () => {
     expect(router.push).toHaveBeenCalledWith('/activity/b');
     act(() => screen.getByTestId('map-source').props.onPress({ features: [] }));
     fireEvent.press(screen.getByText('Carte de chaleur'));
-    expect(screen.getByTestId('map-heat')).toBeTruthy();
+    expect(screen.getByTestId('map-line').props.style.lineOpacity).toBeLessThan(1);
     fireEvent.press(screen.getByText('Vue inclinée'));
     expect(screen.getByTestId('map-camera').props.pitch).toBe(60);
   });
