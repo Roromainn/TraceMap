@@ -19,7 +19,7 @@
     "@maplibre/maplibre-react-native": "^10.1.3",
     "@react-native-async-storage/async-storage": "1.23.1",
     "@shopify/react-native-skia": "1.2.3",
-    "@supabase/supabase-js": "^2.45.0",
+    "@supabase/supabase-js": "^2.121.0",
     "expo": "~51.0.0",
     "expo-auth-session": "~5.5.2",
     "expo-constants": "~16.0.2",
@@ -42,12 +42,12 @@
     "react-native-screens": "3.31.1",
     "react-native-svg": "15.2.0",
     "victory-native": "^36.9.2",
-    "web-streams-polyfill": "^4.2.0",
-    "zustand": "^5.0.0"
+    "web-streams-polyfill": "^4.5.1",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
-    "@playwright/test": "^1.30.0",
+    "@playwright/test": "^1.66.1",
     "@react-native-community/cli-server-api": "^20.1.2",
     "@testing-library/jest-native": "^5.4.3",
     "@testing-library/react-native": "^12.8.0",
