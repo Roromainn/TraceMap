@@ -11,6 +11,7 @@ import { ACTIVITY_TYPES, ActivityType } from '../../utils/activity';
 import { formatTimer } from '../../utils/format';
 import { distanceUnit, elevationUnit, formatSpeed, SPEED_UNITS, toDistance, toElevation } from '../../utils/units';
 import { useSettingsStore } from '../../stores/settingsStore';
+import { useI18n } from '../../i18n';
 
 
 export default function RecordScreen() {
@@ -18,6 +19,7 @@ export default function RecordScreen() {
   const { showSuccess, showError } = useToast();
   const { addActivity } = useMapStore();
   const { speedUnit } = useSettingsStore();
+  const { t, locale } = useI18n();
   
   const {
     status,
@@ -54,15 +56,15 @@ export default function RecordScreen() {
     try {
       await startRecording(selectedType);
     } catch (error: any) {
-      showError(error.message || 'Failed to start recording');
+      showError(error.message || t.record.startFailed);
     }
   };
 
   const handleStop = async () => {
     if (elapsedSeconds < 10) {
       Alert.alert(
-        'Too Short',
-        'Activity must be at least 10 seconds',
+        t.record.tooShort,
+        t.record.tooShortHint,
         [{ text: 'OK' }]
       );
       return;
@@ -71,7 +73,7 @@ export default function RecordScreen() {
     try {
       stopRecording();
     } catch (error: any) {
-      showError(error.message || 'Failed to stop recording');
+      showError(error.message || t.record.stopFailed);
     }
   };
 
@@ -79,7 +81,7 @@ export default function RecordScreen() {
     try {
       if (!session) return;
 
-      const title = activityName.trim() || `${session.type.charAt(0).toUpperCase() + session.type.slice(1)} - ${new Date().toLocaleDateString()}`;
+      const title = activityName.trim() || `${t.types[session.type]} - ${new Date().toLocaleDateString(locale)}`;
       
       const activity = {
         stats: {
@@ -95,22 +97,22 @@ export default function RecordScreen() {
       };
 
       await addActivity(activity, title, 'recording');
-      showSuccess('Activity saved successfully!');
+      showSuccess(t.record.saved);
       cancelRecording();
       router.push('/(tabs)');
     } catch (error: any) {
-      showError(error.message || 'Failed to save activity');
+      showError(error.message || t.record.saveFailed);
     }
   };
 
   const handleDiscard = () => {
     Alert.alert(
-      'Discard Activity?',
-      'This will delete your recording',
+      t.record.discardTitle,
+      t.record.discardText,
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t.common.cancel, style: 'cancel' },
         {
-          text: 'Discard',
+          text: t.record.discard,
           style: 'destructive',
           onPress: () => {
             cancelRecording();
@@ -125,7 +127,7 @@ export default function RecordScreen() {
     return (
       <View style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity style={styles.iconButton} accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()}>
+          <TouchableOpacity style={styles.iconButton} accessibilityRole="button" accessibilityLabel={t.common.back} onPress={() => router.back()}>
             <MaterialIcons name="arrow-back" size={24} color={colors.onSurfaceVariant} />
           </TouchableOpacity>
           <Text style={styles.logo}>KINETIC</Text>
@@ -133,8 +135,8 @@ export default function RecordScreen() {
         </View>
 
         <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
-          <Text style={styles.title} accessibilityRole="header">New Activity</Text>
-          <Text style={styles.subtitle}>Select your activity type</Text>
+          <Text style={styles.title} accessibilityRole="header">{t.record.title}</Text>
+          <Text style={styles.subtitle}>{t.record.chooseType}</Text>
 
           <View style={styles.typeGrid}>
             {(Object.keys(ACTIVITY_TYPES) as ActivityType[]).map((value) => {
@@ -162,7 +164,7 @@ export default function RecordScreen() {
                   styles.typeLabel,
                   selectedType === value && { color: type.color },
                 ]}>
-                  {type.label}
+                  {t.types[value]}
                 </Text>
               </TouchableOpacity>
               );
@@ -175,7 +177,7 @@ export default function RecordScreen() {
             accessibilityRole="button"
           >
             <MaterialIcons name="play-arrow" size={28} color={colors.white} />
-            <Text style={styles.startButtonText}>Start {selectedType.charAt(0).toUpperCase() + selectedType.slice(1)}</Text>
+            <Text style={styles.startButtonText}>{t.record.start(t.types[selectedType])}</Text>
           </TouchableOpacity>
         </ScrollView>
       </View>
@@ -186,13 +188,13 @@ export default function RecordScreen() {
     <>
       <View style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity style={styles.iconButton} accessibilityRole="button" accessibilityLabel="End recording" onPress={() => {
+          <TouchableOpacity style={styles.iconButton} accessibilityRole="button" accessibilityLabel={t.record.endLabel} onPress={() => {
             Alert.alert(
-              'End Activity?',
-              'This will delete your current recording',
+              t.record.endTitle,
+              t.record.endText,
               [
-                { text: 'Cancel', style: 'cancel' },
-                { text: 'End', style: 'destructive', onPress: () => {
+                { text: t.common.cancel, style: 'cancel' },
+                { text: t.record.end, style: 'destructive', onPress: () => {
                   cancelRecording();
                   router.push('/(tabs)');
                 }},
@@ -201,7 +203,7 @@ export default function RecordScreen() {
           }}>
             <MaterialIcons name="close" size={24} color={colors.onSurfaceVariant} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle} accessibilityRole="header">{session?.type.toUpperCase()}</Text>
+          <Text style={styles.headerTitle} accessibilityRole="header">{session && t.types[session.type].toUpperCase()}</Text>
           <View style={{ width: 48 }} />
         </View>
 
@@ -211,7 +213,7 @@ export default function RecordScreen() {
           ) : (
             <View style={styles.mapPlaceholder}>
               <MaterialIcons name="gps-off" size={48} color={colors.outline} />
-              <Text style={styles.mapPlaceholderText}>Waiting for GPS...</Text>
+              <Text style={styles.mapPlaceholderText}>{t.record.waiting}</Text>
             </View>
           )}
         </View>
@@ -231,29 +233,29 @@ export default function RecordScreen() {
           </View>
           <View style={styles.statBox} accessible>
             <Text style={styles.statValue}>{elevationText}</Text>
-            <Text style={styles.statLabel}>elev {elevationUnit(speedUnit)}</Text>
+            <Text style={styles.statLabel}>{t.record.elevation(elevationUnit(speedUnit))}</Text>
           </View>
         </View>
 
         <View style={styles.statusContainer} accessible accessibilityLiveRegion="polite">
           <View style={styles.statusDot} />
           <Text style={styles.statusText}>
-            {status === 'paused' ? 'Paused' : 'Recording...'}
+            {status === 'paused' ? t.record.paused : t.record.recording}
           </Text>
         </View>
 
         <View style={styles.controls}>
           {status === 'paused' ? (
-            <TouchableOpacity style={[styles.controlButton, styles.resumeButton]} onPress={resumeRecording} accessibilityRole="button" accessibilityLabel="Resume recording">
+            <TouchableOpacity style={[styles.controlButton, styles.resumeButton]} onPress={resumeRecording} accessibilityRole="button" accessibilityLabel={t.record.resume}>
               <MaterialIcons name="play-arrow" size={32} color={colors.white} />
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity style={[styles.controlButton, styles.pauseButton]} onPress={pauseRecording} accessibilityRole="button" accessibilityLabel="Pause recording">
+            <TouchableOpacity style={[styles.controlButton, styles.pauseButton]} onPress={pauseRecording} accessibilityRole="button" accessibilityLabel={t.record.pause}>
               <MaterialIcons name="pause" size={32} color={colors.white} />
             </TouchableOpacity>
           )}
           
-          <TouchableOpacity style={[styles.controlButton, styles.stopButton]} onPress={handleStop} accessibilityRole="button" accessibilityLabel="Stop recording">
+          <TouchableOpacity style={[styles.controlButton, styles.stopButton]} onPress={handleStop} accessibilityRole="button" accessibilityLabel={t.record.stop}>
             <MaterialIcons name="stop" size={32} color={colors.white} />
           </TouchableOpacity>
         </View>
@@ -263,8 +265,8 @@ export default function RecordScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent} accessibilityViewIsModal>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle} accessibilityRole="header">Activity Summary</Text>
-              <TouchableOpacity style={styles.iconButton} accessibilityRole="button" accessibilityLabel="Discard activity" onPress={handleDiscard}>
+              <Text style={styles.modalTitle} accessibilityRole="header">{t.record.summary}</Text>
+              <TouchableOpacity style={styles.iconButton} accessibilityRole="button" accessibilityLabel={t.record.discardLabel} onPress={handleDiscard}>
                 <MaterialIcons name="close" size={24} color={colors.onSurface} />
               </TouchableOpacity>
             </View>
@@ -276,13 +278,13 @@ export default function RecordScreen() {
                 </View>
               )}
 
-              <Text style={styles.sectionLabel}>Activity Name</Text>
+              <Text style={styles.sectionLabel}>{t.record.name}</Text>
               <View style={styles.nameInputContainer}>
                 <MaterialIcons name="edit" size={20} color={colors.outline} />
                 <TextInput
                   style={styles.nameInput}
-                    accessibilityLabel="Activity name"
-                  placeholder="e.g., Morning Run, Evening Ride..."
+                    accessibilityLabel={t.record.nameLabel}
+                  placeholder={t.record.namePlaceholder}
                   value={activityName}
                   onChangeText={setActivityName}
                   maxLength={50}
@@ -292,11 +294,11 @@ export default function RecordScreen() {
               <View style={styles.summaryStats}>
                 <View style={styles.summaryStat} accessible>
                   <Text style={styles.summaryStatValue}>{distanceText}</Text>
-                  <Text style={styles.summaryStatLabel}>Distance ({distanceUnit(speedUnit)})</Text>
+                  <Text style={styles.summaryStatLabel}>{t.record.distance(distanceUnit(speedUnit))}</Text>
                 </View>
                 <View style={styles.summaryStat} accessible>
                   <Text style={styles.summaryStatValue}>{formatTimer(elapsedSeconds)}</Text>
-                  <Text style={styles.summaryStatLabel}>Duration</Text>
+                  <Text style={styles.summaryStatLabel}>{t.record.duration}</Text>
                 </View>
                 <View style={styles.summaryStat} accessible>
                   <Text style={styles.summaryStatValue}>{paceStr}</Text>
@@ -304,7 +306,7 @@ export default function RecordScreen() {
                 </View>
                 <View style={styles.summaryStat} accessible>
                   <Text style={styles.summaryStatValue}>{elevationText}</Text>
-                  <Text style={styles.summaryStatLabel}>Elevation ({elevationUnit(speedUnit)})</Text>
+                  <Text style={styles.summaryStatLabel}>{t.record.elevationGain(elevationUnit(speedUnit))}</Text>
                 </View>
               </View>
             </ScrollView>

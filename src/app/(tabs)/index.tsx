@@ -13,16 +13,18 @@ import { formatDistance, formatDuration } from '../../utils/format';
 import { ACTIVITY_TYPES } from '../../utils/activity';
 import { ImportButton } from '../../components/ui/ImportButton';
 import { parseGPX } from '../../services/gpxParser';
+import { useI18n } from '../../i18n';
 
 export default function FeedScreen() {
   const { activities, dateFilter, loadActivities, addActivity } = useMapStore();
   const { speedUnit } = useSettingsStore();
+  const { t, locale } = useI18n();
   const router = useRouter();
   const { showInfo, showSuccess, showError } = useToast();
 
   const handleRefresh = async () => {
     await loadActivities();
-    showInfo('Activités actualisées');
+    showInfo(t.feed.refreshed);
   };
 
   const handleActivityPress = (id: string) => {
@@ -41,9 +43,9 @@ export default function FeedScreen() {
     try {
       const activity = await parseGPX(content);
       await addActivity(activity, fileName.replace(/\.gpx$/i, ''), 'gpx_import');
-      showSuccess('Activité importée');
+      showSuccess(t.feed.imported);
     } catch (e: any) {
-      showError(e.message || "Échec de l'import GPX");
+      showError(e.message || t.feed.importFailed);
     }
   };
 
@@ -59,9 +61,9 @@ export default function FeedScreen() {
           <Text style={styles.emptyIcon}>🗺️</Text>
           <Text style={styles.emptySubIcon}>📍</Text>
         </View>
-        <Text accessibilityRole="header" style={styles.emptyTitle}>No activities yet</Text>
+        <Text accessibilityRole="header" style={styles.emptyTitle}>{t.feed.empty}</Text>
         <Text style={styles.emptySubtitle}>
-          Import a GPX file or record your first{'\n'}activity
+          {t.feed.emptyHint}
         </Text>
         <TouchableOpacity
           testID="fab-add"
@@ -69,7 +71,7 @@ export default function FeedScreen() {
           accessibilityRole="button"
           onPress={handleAddPress}
         >
-          <Text style={styles.emptyButtonText}>Record an activity</Text>
+          <Text style={styles.emptyButtonText}>{t.feed.record}</Text>
         </TouchableOpacity>
         <ImportButton onFileSelected={handleFileSelected} />
       </View>
@@ -86,7 +88,7 @@ export default function FeedScreen() {
 
       <FlatList
         data={shown}
-        ListEmptyComponent={<Text style={styles.emptySubtitle}>Aucune activité sur la période</Text>}
+        ListEmptyComponent={<Text style={styles.emptySubtitle}>{t.feed.noneInPeriod}</Text>}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <TouchableOpacity
@@ -103,7 +105,7 @@ export default function FeedScreen() {
                 <View>
                   <Text style={styles.activityTitle}>{item.title}</Text>
                   <Text style={styles.activityDate}>
-                    {item.stats.started_at.toLocaleDateString('fr-FR', { month: 'long', day: 'numeric', year: 'numeric' })}
+                    {item.stats.started_at.toLocaleDateString(locale, { month: 'long', day: 'numeric', year: 'numeric' })}
                   </Text>
                 </View>
               </View>
@@ -118,15 +120,15 @@ export default function FeedScreen() {
             <View style={styles.metricsGrid}>
               <View style={styles.metric}>
                 <Text style={styles.metricValue}>{formatDistance(item.stats.distance_m, speedUnit)}</Text>
-                <Text style={styles.metricLabel}>Distance</Text>
+                <Text style={styles.metricLabel}>{t.feed.distance}</Text>
               </View>
               <View style={[styles.metric, styles.metricBorder]}>
                 <Text style={styles.metricValue}>{formatDuration(item.stats.duration_s)}</Text>
-                <Text style={styles.metricLabel}>Time</Text>
+                <Text style={styles.metricLabel}>{t.feed.time}</Text>
               </View>
               <View style={styles.metric}>
                 <Text style={styles.metricValue}>{formatSpeed(item.stats.avg_speed_ms, speedUnit)}</Text>
-                <Text style={styles.metricLabel}>{speedUnit === 'km_h' || speedUnit === 'mph' ? SPEED_UNITS[speedUnit].short : 'Pace'}</Text>
+                <Text style={styles.metricLabel}>{speedUnit === 'km_h' || speedUnit === 'mph' ? SPEED_UNITS[speedUnit].short : t.feed.pace}</Text>
               </View>
             </View>
 
@@ -138,7 +140,7 @@ export default function FeedScreen() {
               </View>
               <View style={styles.badge}>
                 <View style={styles.badgeDot} />
-                <Text style={styles.badgeText}>{item.stats.type.toUpperCase()}</Text>
+                <Text style={styles.badgeText}>{t.types[item.stats.type].toUpperCase()}</Text>
               </View>
             </View>
           </TouchableOpacity>
@@ -152,18 +154,18 @@ export default function FeedScreen() {
         }
         ListHeaderComponent={
           <View style={styles.statsSection}>
-            <Text style={styles.statsTitle}>{dateFilter.preset === 'all' ? 'All time' : 'Période choisie'}</Text>
-            <Text accessibilityRole="header" style={styles.statsSubtitle}>Activity Feed</Text>
+            <Text style={styles.statsTitle}>{dateFilter.preset === 'all' ? t.feed.allTime : t.feed.period}</Text>
+            <Text accessibilityRole="header" style={styles.statsSubtitle}>{t.feed.title}</Text>
             <View style={styles.bentoStats}>
               <View style={styles.bentoCard}>
                 <MaterialIcons name="speed" size={24} color={colors.primary} style={{ marginBottom: 12 }} />
                 <Text style={styles.bentoValue}>{totalDistance > 0 ? toDistance(totalDistance / shown.length, speedUnit).toFixed(1) : '0'}</Text>
-                <Text style={styles.bentoLabel}>Avg distance ({distanceUnit(speedUnit)})</Text>
+                <Text style={styles.bentoLabel}>{t.feed.avgDistance(distanceUnit(speedUnit))}</Text>
               </View>
               <View style={styles.bentoCard}>
                 <MaterialIcons name="flag" size={24} color={colors.primary} style={{ marginBottom: 12 }} />
                 <Text style={styles.bentoValue}>{toElevation(totalElevation, speedUnit).toFixed(0)}</Text>
-                <Text style={styles.bentoLabel}>Elevation Gain ({elevationUnit(speedUnit)})</Text>
+                <Text style={styles.bentoLabel}>{t.feed.elevationGain(elevationUnit(speedUnit))}</Text>
               </View>
             </View>
             <View style={styles.filter}>
@@ -178,7 +180,7 @@ export default function FeedScreen() {
       testID="fab-add"
       style={styles.fab}
       accessibilityRole="button"
-      accessibilityLabel="Record an activity"
+      accessibilityLabel={t.feed.record}
       activeOpacity={0.8}
       onPress={handleAddPress}
     >

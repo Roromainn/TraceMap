@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, TextInput, StyleSheet, Alert, TouchableOpacity, Text } from 'react-native';
 import { colors } from '../../utils/colors';
 import { errorMessage } from '../../utils/errors';
+import { useI18n } from '../../i18n';
 
 interface AuthFormProps {
   submitLabel: string;
@@ -10,7 +11,8 @@ interface AuthFormProps {
   onSubmit: (email: string, password: string) => Promise<void>;
 }
 
-export function AuthForm({ submitLabel, errorTitle, passwordPlaceholder = 'Password', onSubmit }: AuthFormProps) {
+export function AuthForm({ submitLabel, errorTitle, passwordPlaceholder, onSubmit }: AuthFormProps) {
+  const { t } = useI18n();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -26,8 +28,8 @@ export function AuthForm({ submitLabel, errorTitle, passwordPlaceholder = 'Passw
     <View style={styles.container}>
       <TextInput
         style={styles.input}
-        placeholder="Email"
-        accessibilityLabel="Email"
+        placeholder={t.auth.email}
+        accessibilityLabel={t.auth.email}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -35,8 +37,8 @@ export function AuthForm({ submitLabel, errorTitle, passwordPlaceholder = 'Passw
       />
       <TextInput
         style={styles.input}
-        placeholder={passwordPlaceholder}
-        accessibilityLabel="Password"
+        placeholder={passwordPlaceholder ?? t.auth.password}
+        accessibilityLabel={t.auth.password}
         value={password}
         onChangeText={setPassword}
         secureTextEntry

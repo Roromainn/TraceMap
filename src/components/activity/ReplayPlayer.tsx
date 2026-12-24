@@ -7,6 +7,7 @@ import type { TrackPoint } from '../../utils/activity';
 import { formatElevation, formatSpeed, SPEED_UNITS } from '../../utils/units';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { TerrainMap } from '../map/TerrainMap';
+import { useI18n } from '../../i18n';
 
 interface ReplayPlayerProps {
   points: TrackPoint[];
@@ -18,6 +19,7 @@ export default function ReplayPlayer({ points }: ReplayPlayerProps) {
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const { speedUnit } = useSettingsStore();
+  const { t } = useI18n();
 
   const totalPoints = points.length;
   const progress = totalPoints > 0 ? (currentIndex / totalPoints) * 100 : 0;
@@ -94,7 +96,7 @@ export default function ReplayPlayer({ points }: ReplayPlayerProps) {
   return (
     <View style={styles.container}>
       {totalPoints >= 2 && (
-        <View style={styles.map} accessible accessibilityLabel="Position sur la carte">
+        <View style={styles.map} accessible accessibilityLabel={t.replay.position}>
           <TerrainMap points={points} marker={currentPoint} />
         </View>
       )}
@@ -105,7 +107,7 @@ export default function ReplayPlayer({ points }: ReplayPlayerProps) {
           style={styles.progressBar}
           accessible
           accessibilityRole="progressbar"
-          accessibilityLabel="Progression du replay"
+          accessibilityLabel={t.replay.progress}
           accessibilityValue={{ min: 0, max: 100, now: Math.round(progress) }}
         >
           <View style={[styles.progressFill, { width: `${progress}%` }]} />
@@ -140,11 +142,11 @@ export default function ReplayPlayer({ points }: ReplayPlayerProps) {
 
       {/* Controls */}
       <View style={styles.controls}>
-        <TouchableOpacity style={styles.controlButton} onPress={() => handleSeek('backward')} accessibilityRole="button" accessibilityLabel="Reculer de 10 points">
+        <TouchableOpacity style={styles.controlButton} onPress={() => handleSeek('backward')} accessibilityRole="button" accessibilityLabel={t.replay.back}>
           <MaterialIcons name="replay-10" size={24} color={colors.onSurface} />
         </TouchableOpacity>
 
-        <TouchableOpacity style={[styles.controlButton, styles.playButton]} onPress={handlePlayPause} accessibilityRole="button" accessibilityLabel={isPlaying ? 'Mettre en pause' : 'Lire le parcours'}>
+        <TouchableOpacity style={[styles.controlButton, styles.playButton]} onPress={handlePlayPause} accessibilityRole="button" accessibilityLabel={isPlaying ? t.replay.pause : t.replay.play}>
           <MaterialIcons
             name={isPlaying ? 'pause' : 'play-arrow'}
             size={32}
@@ -152,15 +154,15 @@ export default function ReplayPlayer({ points }: ReplayPlayerProps) {
           />
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.controlButton} onPress={() => handleSeek('forward')} accessibilityRole="button" accessibilityLabel="Avancer de 10 points">
+        <TouchableOpacity style={styles.controlButton} onPress={() => handleSeek('forward')} accessibilityRole="button" accessibilityLabel={t.replay.forward}>
           <MaterialIcons name="forward-10" size={24} color={colors.onSurface} />
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.controlButton} onPress={handleRestart} accessibilityRole="button" accessibilityLabel="Revenir au début">
+        <TouchableOpacity style={styles.controlButton} onPress={handleRestart} accessibilityRole="button" accessibilityLabel={t.replay.restart}>
           <MaterialIcons name="replay" size={24} color={colors.onSurface} />
         </TouchableOpacity>
 
-        <TouchableOpacity style={[styles.controlButton, styles.speedButton]} onPress={handleSpeedChange} accessibilityRole="button" accessibilityLabel={`Vitesse de lecture ${playbackSpeed} fois`}>
+        <TouchableOpacity style={[styles.controlButton, styles.speedButton]} onPress={handleSpeedChange} accessibilityRole="button" accessibilityLabel={t.replay.speed(playbackSpeed)}>
           <Text style={styles.speedText}>{playbackSpeed}x</Text>
         </TouchableOpacity>
       </View>

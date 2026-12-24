@@ -39,8 +39,8 @@ describe('ImportButton', () => {
   });
 
   it.each([
-    [file('photo.jpg'), 'fichier .gpx'],
-    [file('big.gpx', 60 * 1024 * 1024), 'trop volumineux'],
+    [file('photo.jpg'), 'choose a .gpx'],
+    [file('big.gpx', 60 * 1024 * 1024), 'too large'],
   ])('refuses an unusable file', async (result, message) => {
     await press(result);
     expect(onFile.mock.calls[0][2]).toContain(message);
@@ -50,19 +50,19 @@ describe('ImportButton', () => {
     pick.mockRejectedValueOnce(new Error('broken'));
     const screen = render(<ImportButton onFileSelected={onFile} />);
     fireEvent.press(screen.getByLabelText('Import a GPX file'));
-    await waitFor(() => expect(onFile).toHaveBeenCalledWith('', '', 'Échec de l\'import GPX'));
+    await waitFor(() => expect(onFile).toHaveBeenCalledWith('', '', 'GPX import failed'));
   });
 });
 
 describe('charts', () => {
   it('describes the elevation profile', () => {
     const screen = render(<ElevationChart points={trackPoints(5)} />);
-    expect(screen.getByLabelText(/de 100 à 104 mètres/)).toBeTruthy();
+    expect(screen.getByLabelText(/from 100 to 104 meters/)).toBeTruthy();
   });
 
   it.each([100, 130, 150, 170, 195])('summarises a heart rate of %s', (hr) => {
     const screen = render(<HREvolutionChart points={trackPoints(5, hr)} />);
-    expect(screen.getByLabelText(new RegExp(`moyenne ${hr}`))).toBeTruthy();
+    expect(screen.getByLabelText(new RegExp(`average ${hr}`))).toBeTruthy();
   });
 
   it('gives the time spent in each zone', () => {
@@ -72,8 +72,8 @@ describe('charts', () => {
   });
 
   it('says when there is no heart rate', () => {
-    expect(render(<HRZonesChart points={trackPoints(3, null)} />).getByText(/Aucune donnée/)).toBeTruthy();
-    expect(render(<HREvolutionChart points={trackPoints(3, null)} />).getByText(/Aucune donnée/)).toBeTruthy();
+    expect(render(<HRZonesChart points={trackPoints(3, null)} />).getByText(/No heart rate data/)).toBeTruthy();
+    expect(render(<HREvolutionChart points={trackPoints(3, null)} />).getByText(/No heart rate data/)).toBeTruthy();
   });
 });
 
@@ -81,11 +81,11 @@ describe('ReplayPlayer', () => {
   it('turns back to play once the end is reached', () => {
     jest.useFakeTimers();
     const screen = render(<ReplayPlayer points={trackPoints(3)} />);
-    fireEvent.press(screen.getByLabelText('Lire le parcours'));
+    fireEvent.press(screen.getByLabelText('Play the route'));
     act(() => jest.advanceTimersByTime(1000));
     act(() => jest.advanceTimersByTime(1000));
     act(() => jest.advanceTimersByTime(1000));
-    expect(screen.getByLabelText('Lire le parcours')).toBeTruthy();
+    expect(screen.getByLabelText('Play the route')).toBeTruthy();
     jest.useRealTimers();
   });
 
@@ -96,11 +96,11 @@ describe('ReplayPlayer', () => {
 
   it('plays and pauses', () => {
     const screen = render(<ReplayPlayer points={trackPoints(30)} />);
-    fireEvent.press(screen.getByLabelText('Lire le parcours'));
+    fireEvent.press(screen.getByLabelText('Play the route'));
     tick(1000);
     tick(1000);
     expect(screen.getByText('0:10')).toBeTruthy();
-    fireEvent.press(screen.getByLabelText('Mettre en pause'));
+    fireEvent.press(screen.getByLabelText('Pause'));
     tick(5000);
     expect(screen.getByText('0:10')).toBeTruthy();
     screen.unmount();
@@ -108,22 +108,22 @@ describe('ReplayPlayer', () => {
 
   it('seeks, restarts and changes speed', () => {
     const screen = render(<ReplayPlayer points={trackPoints(30)} />);
-    fireEvent.press(screen.getByLabelText('Avancer de 10 points'));
+    fireEvent.press(screen.getByLabelText('Forward 10 points'));
     expect(screen.getByText('0:50')).toBeTruthy();
-    fireEvent.press(screen.getByLabelText('Reculer de 10 points'));
-    fireEvent.press(screen.getByLabelText('Avancer de 10 points'));
-    fireEvent.press(screen.getByLabelText('Revenir au début'));
+    fireEvent.press(screen.getByLabelText('Back 10 points'));
+    fireEvent.press(screen.getByLabelText('Forward 10 points'));
+    fireEvent.press(screen.getByLabelText('Restart'));
     expect(screen.getByText('0:00')).toBeTruthy();
     for (const speed of [2, 5, 10, 30, 1]) {
-      fireEvent.press(screen.getByLabelText(/Vitesse de lecture/));
+      fireEvent.press(screen.getByLabelText(/Playback speed/));
       expect(screen.getByText(`${speed}x`)).toBeTruthy();
     }
   });
 
   it('starts again from the beginning once finished', () => {
     const screen = render(<ReplayPlayer points={trackPoints(3)} />);
-    fireEvent.press(screen.getByLabelText('Avancer de 10 points'));
-    fireEvent.press(screen.getByLabelText('Lire le parcours'));
+    fireEvent.press(screen.getByLabelText('Forward 10 points'));
+    fireEvent.press(screen.getByLabelText('Play the route'));
     expect(screen.getAllByText('0:00').length).toBeGreaterThan(0);
   });
 

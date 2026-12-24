@@ -2,6 +2,7 @@ import { XMLParser } from 'fast-xml-parser';
 import { calculateDistance } from '../utils/geo';
 import { averageHeartRate } from '../utils/activityAnalysis';
 import type { ActivityData, ActivityType } from '../utils/activity';
+import { getI18n } from '../i18n';
 
 /** Le texte libre ou le code Strava de <type>, ramené à nos types. */
 function activityType(raw: unknown): ActivityType {
@@ -70,7 +71,7 @@ export async function parseGPX(gpxContent: string): Promise<ActivityData> {
 
   // Support multiple trksegs
   const trk = result.gpx?.trk;
-  if (!trk) throw new Error('Invalid GPX: No track found');
+  if (!trk) throw new Error(getI18n().t.errors.gpxNoTrack);
 
   const trksegs = Array.isArray(trk.trkseg) ? trk.trkseg : [trk.trkseg];
   const allTrackPoints: any[] = [];
@@ -82,7 +83,7 @@ export async function parseGPX(gpxContent: string): Promise<ActivityData> {
   }
 
   if (allTrackPoints.length === 0) {
-    throw new Error('Invalid GPX: No track points found');
+    throw new Error(getI18n().t.errors.gpxNoPoints);
   }
 
   // Sans horodatage, tous les points prennent la même heure : durée et vitesse valent 0.

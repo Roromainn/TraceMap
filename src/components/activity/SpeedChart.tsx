@@ -3,10 +3,12 @@ import { LineChart } from './LineChart';
 import { AnalysisPoint, speedProfile } from '../../utils/activityAnalysis';
 import { isImperial, toDistance } from '../../utils/units';
 import { useSettingsStore } from '../../stores/settingsStore';
+import { useI18n } from '../../i18n';
 
 /** Vitesse en fonction de la distance. Une allure en courbe serait illisible : km/h ou mph. */
 export function SpeedChart({ points }: { points: AnalysisPoint[] }) {
   const { speedUnit } = useSettingsStore();
+  const { t } = useI18n();
   const unit = isImperial(speedUnit) ? 'mph' : 'km/h';
   const data = useMemo(
     () =>
@@ -23,7 +25,7 @@ export function SpeedChart({ points }: { points: AnalysisPoint[] }) {
     <LineChart
       testID="speed-chart"
       data={data}
-      label={`Vitesse, de ${Math.min(...speeds).toFixed(1)} à ${Math.max(...speeds).toFixed(1)} ${unit}`}
+      label={t.charts.speed(Math.min(...speeds).toFixed(1), Math.max(...speeds).toFixed(1), unit)}
     />
   );
 }

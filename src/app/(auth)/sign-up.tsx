@@ -4,30 +4,32 @@ import { Link } from 'expo-router';
 import { useSessionStore } from '../../stores/sessionStore';
 import { colors } from '../../utils/colors';
 import { AuthForm } from '../../components/auth/AuthForm';
+import { useI18n } from '../../i18n';
 
 export default function SignUpScreen() {
   const { signUp } = useSessionStore();
+  const { t } = useI18n();
 
   const handleSignUp = async (email: string, password: string) => {
     const signedIn = await signUp(email, password);
-    if (!signedIn) Alert.alert('Check your email', 'Confirm your address, then sign in.');
+    if (!signedIn) Alert.alert(t.auth.checkEmail, t.auth.confirmAddress);
   };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title} accessibilityRole="header">Create your account</Text>
+      <Text style={styles.title} accessibilityRole="header">{t.auth.create}</Text>
 
       <AuthForm
-        submitLabel="Sign Up"
-        errorTitle="Sign Up Error"
-        passwordPlaceholder="Password (6 characters minimum)"
+        submitLabel={t.auth.signUp}
+        errorTitle={t.auth.signUpError}
+        passwordPlaceholder={t.auth.newPassword}
         onSubmit={handleSignUp}
       />
 
       <View style={styles.footer}>
-        <Text>Already have an account? </Text>
+        <Text>{t.auth.haveAccount}</Text>
         <Link href="/(auth)/sign-in" style={styles.link}>
-          Sign in
+          {t.auth.signInLink}
         </Link>
       </View>
     </View>

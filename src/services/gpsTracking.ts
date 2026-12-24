@@ -2,6 +2,7 @@ import { PermissionsAndroid, Platform } from 'react-native';
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import type { TrackPoint } from '../utils/activity';
+import { getI18n } from '../i18n';
 
 const RECORDING_TASK = 'tracemap-recording';
 
@@ -55,7 +56,7 @@ export async function watchPosition(onPoint: (point: TrackPoint) => void): Promi
       console.error('[GPSTracking] Permission error:', error);
       return false;
     });
-  if (!granted) throw new Error('Location permissions denied');
+  if (!granted) throw new Error(getI18n().t.errors.locationDenied);
 
   await askForNotification();
   listener = onPoint;
@@ -66,7 +67,7 @@ export async function watchPosition(onPoint: (point: TrackPoint) => void): Promi
     showsBackgroundLocationIndicator: true,
     foregroundService: {
       notificationTitle: 'TraceMap',
-      notificationBody: 'Recording your activity',
+      notificationBody: getI18n().t.record.notification,
       killServiceOnDestroy: true,
     },
   });

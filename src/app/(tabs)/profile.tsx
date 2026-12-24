@@ -6,21 +6,26 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import { useMapStore } from '../../stores/mapStore';
 import { colors } from '../../utils/colors';
 import { distanceUnit, SPEED_UNITS, toDistance } from '../../utils/units';
+import { LANGUAGE_NAMES, LanguageChoice, useI18n } from '../../i18n';
+
+const LANGUAGE_CHOICES: LanguageChoice[] = ['auto', 'en', 'fr'];
 
 export default function ProfileScreen() {
   const { user, signOut } = useSessionStore();
-  const { speedUnit, setSpeedUnit } = useSettingsStore();
+  const { speedUnit, setSpeedUnit, language, setLanguage } = useSettingsStore();
+  const { t, locale } = useI18n();
+  const [showLanguages, setShowLanguages] = useState(false);
   const { getMonthlyDistance } = useMapStore();
   const [showUnitSelector, setShowUnitSelector] = useState(false);
 
   const handleLogout = () => {
     Alert.alert(
-      'Déconnexion',
-      'Êtes-vous sûr de vouloir vous déconnecter ?',
+      t.profile.logOutTitle,
+      t.profile.logOutText,
       [
-        { text: 'Annuler', style: 'cancel' },
+        { text: t.common.cancel, style: 'cancel' },
         {
-          text: 'Se déconnecter',
+          text: t.profile.logOut,
           style: 'destructive',
           onPress: async () => {
             setShowUnitSelector(false);
@@ -31,6 +36,9 @@ export default function ProfileScreen() {
       ]
     );
   };
+
+  const languageName = (choice: LanguageChoice) =>
+    choice === 'auto' ? t.profile.automatic : LANGUAGE_NAMES[choice];
 
   // Calculate monthly distance
   const monthlyDistance = getMonthlyDistance();
@@ -54,7 +62,7 @@ export default function ProfileScreen() {
           </View>
         </View>
         <View style={styles.profileInfo}>
-          <Text style={styles.name} accessibilityRole="header">{user?.email?.split('@')[0].toUpperCase() || 'ATHLETE'}</Text>
+          <Text style={styles.name} accessibilityRole="header">{user?.email?.split('@')[0].toUpperCase() || t.profile.athlete}</Text>
         </View>
       </View>
 
@@ -62,8 +70,8 @@ export default function ProfileScreen() {
       <View style={styles.goalCard}>
         <View style={styles.goalHeader}>
           <View>
-            <Text style={styles.goalTitle}>Monthly Distance</Text>
-            <Text style={styles.goalSubtitle}>{now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</Text>
+            <Text style={styles.goalTitle}>{t.profile.monthly}</Text>
+            <Text style={styles.goalSubtitle}>{now.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}</Text>
           </View>
           <View style={styles.goalValue}>
             <Text style={styles.goalNumber}>{toDistance(monthlyDistance * 1000, speedUnit).toFixed(1)}</Text>
@@ -74,7 +82,7 @@ export default function ProfileScreen() {
 
       {/* Settings */}
       <View style={styles.settingsSection}>
-        <Text style={styles.sectionTitle}>APP SETTINGS</Text>
+        <Text style={styles.sectionTitle}>{t.profile.settings}</Text>
         <View style={styles.settingsList}>
           <TouchableOpacity 
             style={styles.settingItem} 
@@ -86,8 +94,8 @@ export default function ProfileScreen() {
                 <MaterialIcons name="speed" size={20} color={colors.onSurfaceVariant} />
               </View>
               <View>
-                <Text style={styles.settingLabel}>Display Preferences</Text>
-                <Text style={styles.settingValue}>Speed: {SPEED_UNITS[speedUnit].long}</Text>
+                <Text style={styles.settingLabel}>{t.profile.display}</Text>
+                <Text style={styles.settingValue}>{t.profile.speed(SPEED_UNITS[speedUnit].long)}</Text>
               </View>
             </View>
             <MaterialIcons 
@@ -127,12 +135,50 @@ export default function ProfileScreen() {
 
           <View style={styles.settingDivider} />
 
+          <TouchableOpacity
+            style={styles.settingItem}
+            onPress={() => setShowLanguages(!showLanguages)}
+            accessibilityRole="button"
+          >
+            <View style={styles.settingLeft}>
+              <View style={[styles.settingIcon, { backgroundColor: colors.surfaceContainerLowest }]}>
+                <MaterialIcons name="language" size={20} color={colors.onSurfaceVariant} />
+              </View>
+              <View>
+                <Text style={styles.settingLabel}>{t.profile.language}</Text>
+                <Text style={styles.settingValue}>{languageName(language)}</Text>
+              </View>
+            </View>
+            <MaterialIcons name={showLanguages ? 'expand-less' : 'expand-more'} size={24} color={colors.outline} />
+          </TouchableOpacity>
+
+          {showLanguages && (
+            <View style={styles.unitSelector}>
+              {LANGUAGE_CHOICES.map((choice) => (
+                <TouchableOpacity
+                  key={choice}
+                  style={[styles.unitOption, language === choice && styles.unitOptionSelected]}
+                  onPress={() => setLanguage(choice)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: language === choice }}
+                >
+                  <Text style={[styles.unitOptionText, language === choice && styles.unitOptionTextSelected]}>
+                    {languageName(choice)}
+                  </Text>
+                  {language === choice && <MaterialIcons name="check" size={20} color={colors.primary} />}
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
+
+          <View style={styles.settingDivider} />
+
           <TouchableOpacity style={styles.settingItem} onPress={handleLogout} accessibilityRole="button">
             <View style={styles.settingLeft}>
               <View style={[styles.settingIcon, { backgroundColor: colors.errorContainer }]}>
                 <MaterialIcons name="logout" size={20} color={colors.error} />
               </View>
-              <Text style={[styles.settingLabel, { color: colors.error }]}>Log Out</Text>
+              <Text style={[styles.settingLabel, { color: colors.error }]}>{t.profile.logOut}</Text>
             </View>
             <MaterialIcons name="chevron-right" size={24} color={colors.error} />
           </TouchableOpacity>

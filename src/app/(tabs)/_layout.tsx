@@ -5,6 +5,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
 import { useMapStore } from '../../stores/mapStore';
 import { useSessionStore } from '../../stores/sessionStore';
+import { useI18n } from '../../i18n';
 
 function KINETICTabBar({ state, descriptors, navigation }: any) {
   return (
@@ -45,6 +46,7 @@ function KINETICTabBar({ state, descriptors, navigation }: any) {
 
 export default function TabsLayout() {
   const { loadActivities } = useMapStore();
+  const { t } = useI18n();
 
   const userId = useSessionStore((state) => state.user?.id);
 
@@ -58,7 +60,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Feed',
+          title: t.tabs.feed,
           tabBarIcon: ({ focused, color }: any) => (
             <MaterialIcons
               name="explore"
@@ -72,14 +74,14 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="map"
         options={{
-          title: 'Map',
+          title: t.tabs.map,
           tabBarIcon: ({ color }: any) => <MaterialIcons name="map" size={24} color={color} />,
         }}
       />
       <Tabs.Screen
         name="record"
         options={{
-          title: 'Record',
+          title: t.tabs.record,
           tabBarIcon: ({ focused, color }: any) => (
             <MaterialIcons
               name="radio-button-unchecked"
@@ -92,14 +94,14 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="stats"
         options={{
-          title: 'Stats',
+          title: t.tabs.stats,
           tabBarIcon: ({ color }: any) => <MaterialIcons name="bar-chart" size={24} color={color} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
+          title: t.tabs.profile,
           tabBarIcon: ({ focused, color }: any) => (
             <MaterialIcons
               name="person"

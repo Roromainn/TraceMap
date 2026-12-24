@@ -4,6 +4,7 @@ import { colors } from '../../utils/colors';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { formatElevation, formatSpeed, SPEED_UNITS } from '../../utils/units';
 import { formatDistance, formatDuration } from '../../utils/format';
+import { useI18n } from '../../i18n';
 
 interface StatsBarProps {
   distance_m: number;
@@ -14,22 +15,23 @@ interface StatsBarProps {
 
 export function StatsBar({ distance_m, duration_s, elevation_m, avg_speed_ms }: StatsBarProps) {
   const { speedUnit } = useSettingsStore();
+  const { t } = useI18n();
 
   return (
     <View style={styles.container}>
       <View style={styles.stat}>
         <Text style={styles.value}>{formatDistance(distance_m, speedUnit)}</Text>
-        <Text style={styles.label}>Distance</Text>
+        <Text style={styles.label}>{t.statsBar.distance}</Text>
       </View>
       <View style={styles.divider} />
       <View style={styles.stat}>
         <Text style={styles.value}>{formatDuration(duration_s)}</Text>
-        <Text style={styles.label}>Durée</Text>
+        <Text style={styles.label}>{t.statsBar.duration}</Text>
       </View>
       <View style={styles.divider} />
       <View style={styles.stat}>
         <Text style={styles.value}>{formatElevation(elevation_m, speedUnit)}</Text>
-        <Text style={styles.label}>Dénivelé ↑</Text>
+        <Text style={styles.label}>{t.statsBar.elevation}</Text>
       </View>
       <View style={styles.divider} />
       <View style={styles.stat}>

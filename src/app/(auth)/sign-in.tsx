@@ -4,22 +4,24 @@ import { AuthForm } from '../../components/auth/AuthForm';
 import { useSessionStore } from '../../stores/sessionStore';
 import { colors } from '../../utils/colors';
 import { Link } from 'expo-router';
+import { useI18n } from '../../i18n';
 
 export default function SignInScreen() {
+  const { t } = useI18n();
   return (
     <View style={styles.container}>
-      <Text style={styles.title} accessibilityRole="header">Welcome to TraceMap</Text>
+      <Text style={styles.title} accessibilityRole="header">{t.auth.welcome}</Text>
       
       <AuthForm
-        submitLabel="Sign In"
-        errorTitle="Sign In Error"
+        submitLabel={t.auth.signIn}
+        errorTitle={t.auth.signInError}
         onSubmit={useSessionStore((state) => state.signIn)}
       />
       
       <View style={styles.footer}>
-        <Text>Don't have an account? </Text>
+        <Text>{t.auth.noAccount}</Text>
         <Link href="/(auth)/sign-up" style={styles.link}>
-          Sign up
+          {t.auth.signUpLink}
         </Link>
       </View>
     </View>

@@ -14,6 +14,9 @@ import { ActivityActions } from '../components/activity/ActivityActions';
 import { parseGPX } from '../services/gpxParser';
 import { route, router } from './helpers/routerMock';
 import { parsedActivity, trackPoints } from './helpers/fixtures';
+import { deviceLanguage } from '../i18n';
+import { en } from '../i18n/en';
+import { fr } from '../i18n/fr';
 
 jest.mock('expo-router', () => require('./helpers/routerMock'));
 jest.mock('../services/activities');
@@ -126,13 +129,50 @@ describe('ProfileScreen', () => {
     const screen = render(<ProfileScreen />);
     fireEvent.press(screen.getByText('Log Out'));
     expect(signOut).not.toHaveBeenCalled();
-    await answer('Se déconnecter');
+    await answer('Log Out');
     expect(signOut).toHaveBeenCalled();
   });
 
   it('falls back when there is no user', () => {
     useSessionStore.setState({ user: null });
     expect(render(<ProfileScreen />).getByText('ATHLETE')).toBeTruthy();
+  });
+});
+
+describe('language', () => {
+  beforeEach(() => useSettingsStore.setState({ language: 'en' }));
+
+  it('switches the whole screen from the profile', () => {
+    const screen = render(<ProfileScreen />);
+    fireEvent.press(screen.getByText('Language'));
+    fireEvent.press(screen.getByText('Français'));
+    expect(screen.getByText('Se déconnecter')).toBeTruthy();
+    expect(screen.getByText('Langue')).toBeTruthy();
+    fireEvent.press(screen.getByText('Langue du téléphone'));
+    expect(useSettingsStore.getState().language).toBe('auto');
+  });
+
+  it('follows the phone when nothing was chosen', () => {
+    const locale = jest.spyOn(Intl, 'DateTimeFormat');
+    locale.mockReturnValueOnce({ resolvedOptions: () => ({ locale: 'fr-CA' }) } as any);
+    expect(deviceLanguage()).toBe('fr');
+    locale.mockReturnValueOnce({ resolvedOptions: () => ({ locale: 'de-DE' }) } as any);
+    expect(deviceLanguage()).toBe('en');
+    locale.mockRestore();
+  });
+
+  it('gives every French sentence with values', () => {
+    const texts = (node: object): string[] =>
+      Object.values(node).flatMap((value) =>
+        typeof value === 'string' ? [value] : typeof value === 'function' ? [value('Km', 2, 3, 4, '+1 m', null, true)] : texts(value)
+      );
+    for (const bundle of [en, fr]) {
+      const all = texts(bundle);
+      expect(all.length).toBeGreaterThan(150);
+      expect(all.every((text) => text.length > 0)).toBe(true);
+    }
+    expect(fr.detail.splitLabel('Km', 1, 5, 0, '+1 m', 140, false)).toBe('Km 1, allure 5 minutes 0, dénivelé +1 m, fréquence cardiaque 140');
+    expect(en.detail.splitLabel('Km', 1, 5, 0, '+1 m', null, false)).toBe('Km 1, pace 5 minutes 0, elevation +1 m, heart rate unknown');
   });
 });
 
@@ -162,12 +202,12 @@ describe('RecordScreen', () => {
   it('starts the chosen activity and can go back', async () => {
     const screen = render(<RecordScreen />);
     fireEvent.press(screen.getByText('Cycling'));
-    await act(async () => fireEvent.press(screen.getByText('Start Ride')));
+    await act(async () => fireEvent.press(screen.getByText('Start Cycling')));
     expect(actions.startRecording).toHaveBeenCalledWith('ride');
     fireEvent.press(screen.getByLabelText('Back'));
     expect(router.back).toHaveBeenCalled();
     actions.startRecording.mockRejectedValueOnce(new Error('GPS refusé'));
-    await act(async () => fireEvent.press(screen.getByText('Start Ride')));
+    await act(async () => fireEvent.press(screen.getByText('Start Cycling')));
     expect(mockToast.showError).toHaveBeenCalledWith('GPS refusé');
   });
 
@@ -257,11 +297,11 @@ describe('ActivityDetailScreen', () => {
     const screen = render(<ActivityDetailScreen />);
     await waitFor(() => expect(screen.getByText('Sortie longue')).toBeTruthy());
     expect(screen.getAllByText('150 bpm').length).toBeGreaterThan(0);
-    expect(screen.getByLabelText(/Kilomètre 1, allure 3 minutes/)).toBeTruthy();
-    expect(screen.getAllByLabelText(/le plus rapide/)).toHaveLength(1);
+    expect(screen.getByLabelText(/Kilometer 1, pace 3 minutes/)).toBeTruthy();
+    expect(screen.getAllByLabelText(/fastest/)).toHaveLength(1);
     expect(screen.getAllByTestId('map-view')).toHaveLength(2); // trace et replay
-    fireEvent.press(screen.getByLabelText('Vue inclinée'));
-    expect(screen.getByLabelText('Vue inclinée').props.accessibilityState).toEqual({ checked: true });
+    fireEvent.press(screen.getByLabelText('Tilted view'));
+    expect(screen.getByLabelText('Tilted view').props.accessibilityState).toEqual({ checked: true });
     const actions = screen.UNSAFE_getByType(ActivityActions);
     act(() => actions.props.onEdited({ ...actions.props.activity, title: 'Renommée' }));
     expect(screen.getByText('Renommée')).toBeTruthy();
@@ -281,14 +321,14 @@ describe('ActivityDetailScreen', () => {
   ])('says so when the activity is %s', async (_case, arrange) => {
     arrange();
     const screen = render(<ActivityDetailScreen />);
-    await waitFor(() => expect(screen.queryByText('Chargement...')).toBeNull());
-    fireEvent.press(screen.getByText('Retour'));
+    await waitFor(() => expect(screen.queryByText('Loading...')).toBeNull());
+    fireEvent.press(screen.getByText('Back'));
     expect(router.back).toHaveBeenCalled();
   });
 
   it('keeps loading without an id', () => {
     route.id = undefined;
-    expect(render(<ActivityDetailScreen />).getByText('Chargement...')).toBeTruthy();
+    expect(render(<ActivityDetailScreen />).getByText('Loading...')).toBeTruthy();
     expect(load).not.toHaveBeenCalled();
   });
 });

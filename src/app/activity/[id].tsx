@@ -15,6 +15,7 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import ReplayPlayer from '../../components/activity/ReplayPlayer';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
+import { useI18n } from '../../i18n';
 
 export default function ActivityDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -23,6 +24,7 @@ export default function ActivityDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [tilted, setTilted] = useState(false);
   const { speedUnit } = useSettingsStore();
+  const { t, locale } = useI18n();
 
   useEffect(() => {
     if (!id) return;
@@ -37,7 +39,7 @@ export default function ActivityDetailScreen() {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>Chargement...</Text>
+        <Text style={styles.loadingText}>{t.detail.loading}</Text>
       </View>
     );
   }
@@ -46,11 +48,11 @@ export default function ActivityDetailScreen() {
     return (
       <View style={styles.notFound}>
         <MaterialIcons name="error-outline" size={64} color={colors.outline} />
-        <Text style={styles.notFoundTitle} accessibilityRole="header">Activité introuvable</Text>
-        <Text style={styles.notFoundText}>Cette activité n'existe pas ou a été supprimée.</Text>
+        <Text style={styles.notFoundTitle} accessibilityRole="header">{t.detail.notFound}</Text>
+        <Text style={styles.notFoundText}>{t.detail.notFoundText}</Text>
         <TouchableOpacity style={styles.backButton} accessibilityRole="button" onPress={() => router.back()}>
           <MaterialIcons name="arrow-back" size={20} color={colors.white} />
-          <Text style={styles.backButtonText}>Retour</Text>
+          <Text style={styles.backButtonText}>{t.common.back}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -59,7 +61,7 @@ export default function ActivityDetailScreen() {
   return (
     <ScrollView style={styles.container}>
       {/* Map */}
-      <View style={styles.mapContainer} accessible accessibilityLabel="Carte du parcours">
+      <View style={styles.mapContainer} accessible accessibilityLabel={t.detail.routeMap}>
         {activity.points.length >= 2 ? (
           <>
             <TerrainMap points={activity.points} tilted={tilted} />
@@ -68,7 +70,7 @@ export default function ActivityDetailScreen() {
               onPress={() => setTilted(!tilted)}
               accessibilityRole="switch"
               accessibilityState={{ checked: tilted }}
-              accessibilityLabel="Vue inclinée"
+              accessibilityLabel={t.detail.tilted}
             >
               <MaterialIcons name="3d-rotation" size={24} color={tilted ? colors.primary : colors.onSurface} />
             </TouchableOpacity>
@@ -77,7 +79,7 @@ export default function ActivityDetailScreen() {
           <View style={styles.mapPlaceholder}>
             <MaterialIcons name="map" size={48} color={colors.outline} />
             <Text style={styles.mapPlaceholderText}>
-              {activity.points.length === 0 ? 'No GPS points' : 'GPS data not available'}
+              {activity.points.length === 0 ? t.detail.noPoints : t.detail.noGps}
             </Text>
           </View>
         )}
@@ -85,11 +87,11 @@ export default function ActivityDetailScreen() {
 
       {/* Header Info */}
           <View style={styles.headerInfo}>
-            <Text style={styles.activityTitle} accessibilityRole="header">{activity.title || 'Untitled Activity'}</Text>
+            <Text style={styles.activityTitle} accessibilityRole="header">{activity.title || t.detail.untitled}</Text>
                 <View style={styles.dateRow}>
                   <MaterialIcons name="calendar-today" size={16} color={colors.onSurfaceVariant} />
                   <Text style={styles.dateText}>
-                    {activity.stats.started_at.toLocaleDateString('fr-FR', {
+                    {activity.stats.started_at.toLocaleDateString(locale, {
                       weekday: 'long',
                       day: 'numeric',
                       month: 'long',
@@ -120,14 +122,14 @@ export default function ActivityDetailScreen() {
       {/* Elevation Chart */}
       {activity.points.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle} accessibilityRole="header">📈 Profil d'élévation</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">{t.detail.elevationProfile}</Text>
           <ElevationChart points={activity.points} />
         </View>
       )}
 
       {activity.points.length >= 2 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle} accessibilityRole="header">⚡ Vitesse</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">{t.detail.speed}</Text>
           <SpeedChart points={activity.points} />
         </View>
       )}
@@ -135,7 +137,7 @@ export default function ActivityDetailScreen() {
       {/* Heart Rate Zones */}
       {activity.stats.avg_hr && activity.points.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle} accessibilityRole="header">💓 Zones de fréquence cardiaque</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">{t.detail.hrZones}</Text>
           <HRZonesChart points={activity.points} />
         </View>
       )}
@@ -143,7 +145,7 @@ export default function ActivityDetailScreen() {
       {/* Heart Rate Evolution */}
       {activity.stats.avg_hr && activity.points.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle} accessibilityRole="header">📊 Évolution FC</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">{t.detail.hrEvolution}</Text>
           <HREvolutionChart points={activity.points} />
         </View>
       )}
@@ -151,7 +153,7 @@ export default function ActivityDetailScreen() {
       {/* Replay Player */}
       {activity.points.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle} accessibilityRole="header">🎬 Replay du parcours</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">{t.detail.replay}</Text>
           <ReplayPlayer points={activity.points} />
         </View>
       )}
@@ -159,12 +161,12 @@ export default function ActivityDetailScreen() {
       {/* Splits Section */}
       {activity.points.length > 0 && (
         <View style={styles.splitsSection}>
-          <Text style={styles.sectionTitle} accessibilityRole="header">🏃 {isImperial(speedUnit) ? 'Mile' : 'Km'} Splits</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">{t.detail.splits(isImperial(speedUnit) ? t.detail.mile : 'Km')}</Text>
           <View style={styles.splitsHeader}>
-            <Text style={styles.splitHeaderLabel}>{isImperial(speedUnit) ? 'Mile' : 'Kilometer'}</Text>
-            <Text style={styles.splitHeaderLabel}>Pace</Text>
-            <Text style={styles.splitHeaderLabel}>Elev</Text>
-            <Text style={styles.splitHeaderLabel}>HR</Text>
+            <Text style={styles.splitHeaderLabel}>{isImperial(speedUnit) ? t.detail.mile : t.detail.kilometer}</Text>
+            <Text style={styles.splitHeaderLabel}>{t.detail.pace}</Text>
+            <Text style={styles.splitHeaderLabel}>{t.detail.elev}</Text>
+            <Text style={styles.splitHeaderLabel}>{t.detail.hr}</Text>
           </View>
           <View style={styles.splitsList}>
             {computeSplits(activity.points, distanceStep(speedUnit)).map((split, _, all) => {
@@ -174,14 +176,14 @@ export default function ActivityDetailScreen() {
               const paceTotal = Math.round(split.pace_s);
               const elevation = Math.round(split.elevation_m);
               const climb = `${elevation > 0 ? '+' : ''}${formatElevation(elevation, speedUnit)}`;
-              const unitName = isImperial(speedUnit) ? 'Mile' : 'Kilomètre';
+              const unitName = isImperial(speedUnit) ? t.detail.mile : t.detail.kilometer;
 
               return (
                 <View
                   key={split.index}
                   style={[styles.splitRow, isFastest && styles.splitRowFastest]}
                   accessible
-                  accessibilityLabel={`${unitName} ${split.index + 1}, allure ${Math.floor(paceTotal / 60)} minutes ${paceTotal % 60}, dénivelé ${climb}, fréquence cardiaque ${split.avg_hr ?? 'inconnue'}${isFastest ? ', le plus rapide' : ''}`}
+                  accessibilityLabel={t.detail.splitLabel(unitName, split.index + 1, Math.floor(paceTotal / 60), paceTotal % 60, climb, split.avg_hr, isFastest)}
                 >
                   <Text style={[styles.splitIndex, isFastest && styles.splitIndexFastest]}>
                     {!split.partial ? split.index + 1 : (split.distance_m / distanceStep(speedUnit)).toFixed(2)}
@@ -190,7 +192,7 @@ export default function ActivityDetailScreen() {
                     <Text style={[styles.splitPace, isFastest && styles.splitPaceFastest]}>
                       {formatPace(split.pace_s)}
                     </Text>
-                    {isFastest && <Text style={styles.fastestLabel}>Fastest</Text>}
+                    {isFastest && <Text style={styles.fastestLabel}>{t.detail.fastest}</Text>}
                   </View>
                   <Text style={[styles.splitElev, isFastest && styles.splitValueFastest]}>
                     {climb}

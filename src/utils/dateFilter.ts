@@ -9,13 +9,7 @@ export interface DateFilter {
 
 export const ALL_DATES: DateFilter = { preset: 'all' };
 
-export const DATE_PRESETS: Record<DatePreset, string> = {
-  all: 'Tout',
-  '7d': '7 jours',
-  '30d': '30 jours',
-  '90d': '90 jours',
-  custom: 'Dates',
-};
+export const DATE_PRESETS: DatePreset[] = ['all', '7d', '30d', '90d', 'custom'];
 
 const DAYS: Partial<Record<DatePreset, number>> = { '7d': 7, '30d': 30, '90d': 90 };
 

@@ -9,6 +9,7 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import { filterByDate } from '../../utils/dateFilter';
 import { formatDistance } from '../../utils/format';
 import { colors } from '../../utils/colors';
+import { useI18n } from '../../i18n';
 
 /** Couleurs distinctes, reprises en boucle. */
 const PALETTE = ['#F97316', '#2563EB', '#059669', '#DC2626', '#7C3AED', '#DB2777', '#0891B2', '#4D7C0F'];
@@ -33,6 +34,7 @@ export default function MapScreen() {
   const router = useRouter();
   const { activities, dateFilter } = useMapStore();
   const { speedUnit } = useSettingsStore();
+  const { t } = useI18n();
   const [heatmap, setHeatmap] = useState(false);
   const [tilted, setTilted] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -69,14 +71,14 @@ export default function MapScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">Carte</Text>
+        <Text style={styles.title} accessibilityRole="header">{t.map.title}</Text>
         <DateFilterBar />
         <View style={styles.toggles}>
-          {toggle('Carte de chaleur', heatmap, () => setHeatmap(!heatmap))}
-          {toggle('Vue inclinée', tilted, () => setTilted(!tilted))}
+          {toggle(t.map.heatmap, heatmap, () => setHeatmap(!heatmap))}
+          {toggle(t.map.tilted, tilted, () => setTilted(!tilted))}
         </View>
       </View>
-      <View style={styles.map} accessible accessibilityLabel={`Carte de ${lines.features.length} parcours`}>
+      <View style={styles.map} accessible accessibilityLabel={t.map.label(lines.features.length)}>
         <MapLibreGL.MapView style={{ flex: 1 }} mapStyle={MAP_STYLE_URL}>
           <MapLibreGL.Camera bounds={bounds} pitch={tilted ? 60 : 0} animationMode="flyTo" animationDuration={900} />
           <MapLibreGL.ShapeSource
@@ -89,7 +91,7 @@ export default function MapScreen() {
         </MapLibreGL.MapView>
         {lines.features.length === 0 && (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Aucun parcours sur la période</Text>
+            <Text style={styles.cardTitle}>{t.map.empty}</Text>
           </View>
         )}
         {selected && (
@@ -99,7 +101,7 @@ export default function MapScreen() {
             onPress={() => router.push(`/activity/${selected.id}`)}
           >
             <Text style={styles.cardTitle}>{selected.title}</Text>
-            <Text style={styles.cardText}>{formatDistance(selected.stats.distance_m, speedUnit)} · Ouvrir</Text>
+            <Text style={styles.cardText}>{formatDistance(selected.stats.distance_m, speedUnit)} · {t.map.open}</Text>
           </TouchableOpacity>
         )}
       </View>

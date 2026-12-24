@@ -3,6 +3,7 @@ import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, StyleProp, ViewS
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import { colors } from '../../utils/colors';
+import { useI18n } from '../../i18n';
 
 interface ImportButtonProps {
   onFileSelected: (content: string, fileName: string, error?: string) => void;
@@ -11,6 +12,7 @@ interface ImportButtonProps {
 
 export function ImportButton({ onFileSelected, style }: ImportButtonProps) {
   const [isImporting, setIsImporting] = useState(false);
+  const { t } = useI18n();
 
   const handleImport = async () => {
     setIsImporting(true);
@@ -29,13 +31,13 @@ export function ImportButton({ onFileSelected, style }: ImportButtonProps) {
 
       // Vérification de l'extension .gpx
       if (!file.name.toLowerCase().endsWith('.gpx')) {
-        onFileSelected('', file.name, 'Veuillez sélectionner un fichier .gpx');
+        onFileSelected('', file.name, t.import.wrongType);
         return;
       }
 
       // Check file size (50MB limit)
       if (file.size && file.size > 50 * 1024 * 1024) {
-        onFileSelected('', file.name, 'Fichier trop volumineux. Maximum 50MB.');
+        onFileSelected('', file.name, t.import.tooBig);
         return;
       }
 
@@ -46,7 +48,7 @@ export function ImportButton({ onFileSelected, style }: ImportButtonProps) {
       onFileSelected(content, file.name);
     } catch (error) {
       console.error('Error importing GPX:', error);
-      onFileSelected('', '', 'Échec de l\'import GPX');
+      onFileSelected('', '', t.import.failed);
     } finally {
       setIsImporting(false);
     }
@@ -59,7 +61,7 @@ export function ImportButton({ onFileSelected, style }: ImportButtonProps) {
       disabled={isImporting}
       activeOpacity={0.8}
       accessibilityRole="button"
-      accessibilityLabel="Import a GPX file"
+      accessibilityLabel={t.import.label}
       accessibilityState={{ disabled: isImporting, busy: isImporting }}
     >
       {isImporting ? (
@@ -67,7 +69,7 @@ export function ImportButton({ onFileSelected, style }: ImportButtonProps) {
       ) : (
         <>
           <Ionicons name="download-outline" size={20} color={colors.white} style={styles.icon} />
-          <Text style={styles.text}>Import GPX</Text>
+          <Text style={styles.text}>{t.import.button}</Text>
         </>
       )}
     </TouchableOpacity>

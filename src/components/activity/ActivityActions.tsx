@@ -8,6 +8,7 @@ import { useToast } from '../../contexts/ToastContext';
 import { ACTIVITY_TYPES, ActivityType } from '../../utils/activity';
 import type { ExportFormat } from '../../utils/exportFormats';
 import { colors } from '../../utils/colors';
+import { useI18n } from '../../i18n';
 
 interface ActivityActionsProps {
   activity: Activity;
@@ -20,6 +21,7 @@ export function ActivityActions({ activity, onEdited, onDeleted }: ActivityActio
   const { editActivity, removeActivity } = useMapStore();
   const { showSuccess, showError } = useToast();
   const [editing, setEditing] = useState(false);
+  const { t } = useI18n();
   const [title, setTitle] = useState(activity.title);
   const [type, setType] = useState<ActivityType>(activity.stats.type);
 
@@ -43,25 +45,25 @@ export function ActivityActions({ activity, onEdited, onDeleted }: ActivityActio
       await editActivity(activity.id, changes);
       onEdited({ ...activity, title: changes.title, stats: { ...activity.stats, type } });
       setEditing(false);
-      showSuccess('Activité modifiée');
-    }, 'Échec de la modification');
+      showSuccess(t.actions.edited);
+    }, t.actions.editFailed);
 
   const confirmDelete = () =>
-    Alert.alert('Supprimer l\'activité ?', 'Cette action est définitive.', [
-      { text: 'Annuler', style: 'cancel' },
+    Alert.alert(t.actions.deleteTitle, t.actions.deleteText, [
+      { text: t.common.cancel, style: 'cancel' },
       {
-        text: 'Supprimer',
+        text: t.common.delete,
         style: 'destructive',
         onPress: () =>
           attempt(async () => {
             await removeActivity(activity.id);
-            showSuccess('Activité supprimée');
+            showSuccess(t.actions.deleted);
             onDeleted();
-          }, 'Échec de la suppression'),
+          }, t.actions.deleteFailed),
       },
     ]);
 
-  const share = (format: ExportFormat) => attempt(() => exportActivity(activity, format), 'Échec de l\'export');
+  const share = (format: ExportFormat) => attempt(() => exportActivity(activity, format), t.actions.exportFailed);
 
   const action = (icon: keyof typeof MaterialIcons.glyphMap, label: string, onPress: () => void) => (
     <TouchableOpacity style={styles.action} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}>
@@ -72,16 +74,16 @@ export function ActivityActions({ activity, onEdited, onDeleted }: ActivityActio
 
   return (
     <View style={styles.row}>
-      {action('edit', 'Modifier', openEditor)}
+      {action('edit', t.actions.edit, openEditor)}
       {action('ios-share', 'GPX', () => share('gpx'))}
       {action('ios-share', 'TCX', () => share('tcx'))}
-      {action('delete-outline', 'Supprimer', confirmDelete)}
+      {action('delete-outline', t.common.delete, confirmDelete)}
 
       <Modal visible={editing} transparent animationType="fade" onRequestClose={() => setEditing(false)}>
         <View style={styles.backdrop}>
           <View style={styles.dialog} accessibilityViewIsModal>
-            <Text style={styles.dialogTitle} accessibilityRole="header">Modifier l'activité</Text>
-            <TextInput style={styles.input} value={title} onChangeText={setTitle} accessibilityLabel="Nom de l'activité" />
+            <Text style={styles.dialogTitle} accessibilityRole="header">{t.actions.editTitle}</Text>
+            <TextInput style={styles.input} value={title} onChangeText={setTitle} accessibilityLabel={t.actions.name} />
             <View style={styles.types}>
               {(Object.keys(ACTIVITY_TYPES) as ActivityType[]).map((key) => (
                 <TouchableOpacity
@@ -90,15 +92,15 @@ export function ActivityActions({ activity, onEdited, onDeleted }: ActivityActio
                   onPress={() => setType(key)}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: type === key }}
-                  accessibilityLabel={ACTIVITY_TYPES[key].label}
+                  accessibilityLabel={t.types[key]}
                 >
                   <MaterialIcons name={ACTIVITY_TYPES[key].icon} size={24} color={type === key ? colors.onPrimary : colors.onSurface} />
                 </TouchableOpacity>
               ))}
             </View>
             <View style={styles.row}>
-              {action('close', 'Annuler', () => setEditing(false))}
-              {action('check', 'Enregistrer', save)}
+              {action('close', t.common.cancel, () => setEditing(false))}
+              {action('check', t.common.save, save)}
             </View>
           </View>
         </View>

@@ -9,8 +9,7 @@ import { inMonth, monthGrid, monthlyTotals, Totals } from '../../utils/trends';
 import { distanceUnit, formatElevation, toDistance, toElevation } from '../../utils/units';
 import { formatDistance, formatDuration } from '../../utils/format';
 import { colors } from '../../utils/colors';
-
-const monthName = (date: Date) => date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+import { useI18n } from '../../i18n';
 
 /** Écart avec le mois précédent : « +3 », « -1 » ou « = ». */
 const delta = (value: number, digits = 0) => {
@@ -24,6 +23,8 @@ export default function StatsScreen() {
   const router = useRouter();
   const { activities } = useMapStore();
   const { speedUnit } = useSettingsStore();
+  const { t, locale } = useI18n();
+  const monthName = (date: Date) => date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
   const [shown, setShown] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [day, setDay] = useState<number | null>(null);
 
@@ -54,20 +55,20 @@ export default function StatsScreen() {
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-      <Text style={styles.title} accessibilityRole="header">Statistiques</Text>
+      <Text style={styles.title} accessibilityRole="header">{t.stats.title}</Text>
 
       <View style={styles.card}>
         <View style={styles.monthRow}>
-          <TouchableOpacity style={styles.arrow} onPress={() => move(-1)} accessibilityRole="button" accessibilityLabel="Mois précédent">
+          <TouchableOpacity style={styles.arrow} onPress={() => move(-1)} accessibilityRole="button" accessibilityLabel={t.stats.previousMonth}>
             <MaterialIcons name="chevron-left" size={28} color={colors.onSurface} />
           </TouchableOpacity>
           <Text style={styles.month} accessibilityRole="header">{monthName(shown)}</Text>
-          <TouchableOpacity style={styles.arrow} onPress={() => move(1)} accessibilityRole="button" accessibilityLabel="Mois suivant">
+          <TouchableOpacity style={styles.arrow} onPress={() => move(1)} accessibilityRole="button" accessibilityLabel={t.stats.nextMonth}>
             <MaterialIcons name="chevron-right" size={28} color={colors.onSurface} />
           </TouchableOpacity>
         </View>
         <View style={styles.week}>
-          {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((letter, i) => (
+          {t.stats.weekdays.map((letter, i) => (
             <Text key={i} style={styles.weekday}>{letter}</Text>
           ))}
         </View>
@@ -82,7 +83,7 @@ export default function StatsScreen() {
                   style={[styles.day, activeDays.has(date) && styles.dayActive, date === day && styles.daySelected]}
                   onPress={() => setDay(date)}
                   accessibilityRole="button"
-                  accessibilityLabel={`${date} ${monthName(shown)}${activeDays.has(date) ? ', avec activité' : ''}`}
+                  accessibilityLabel={`${date} ${monthName(shown)}${activeDays.has(date) ? t.stats.withActivity : ''}`}
                 >
                   <Text style={[styles.dayText, activeDays.has(date) && styles.dayTextActive]}>{date}</Text>
                 </TouchableOpacity>
@@ -90,7 +91,7 @@ export default function StatsScreen() {
             )}
           </View>
         ))}
-        {day !== null && ofDay.length === 0 && <Text style={styles.empty}>Aucune activité ce jour-là</Text>}
+        {day !== null && ofDay.length === 0 && <Text style={styles.empty}>{t.stats.emptyDay}</Text>}
         {ofDay.map((a) => (
           <TouchableOpacity key={a.id} style={styles.item} accessibilityRole="button" onPress={() => router.push(`/activity/${a.id}`)}>
             <Text style={styles.itemTitle}>{a.title}</Text>
@@ -102,12 +103,12 @@ export default function StatsScreen() {
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.cardTitle} accessibilityRole="header">Ce mois-ci</Text>
+        <Text style={styles.cardTitle} accessibilityRole="header">{t.stats.thisMonth}</Text>
         <View style={styles.week}>
-          {trend('Sorties', String(current.count), delta(current.count - previous.count))}
+          {trend(t.stats.outings, String(current.count), delta(current.count - previous.count))}
           {trend(distanceUnit(speedUnit), distance(current).toFixed(1), delta(distance(current) - distance(previous), 1))}
-          {trend('Durée', formatDuration(current.duration_s), delta((current.duration_s - previous.duration_s) / 60) + ' min')}
-          {trend('Dénivelé', formatElevation(current.elevation_m, speedUnit), delta(toElevation(current.elevation_m, speedUnit) - toElevation(previous.elevation_m, speedUnit)))}
+          {trend(t.stats.duration, formatDuration(current.duration_s), delta((current.duration_s - previous.duration_s) / 60) + ' min')}
+          {trend(t.stats.elevation, formatElevation(current.elevation_m, speedUnit), delta(toElevation(current.elevation_m, speedUnit) - toElevation(previous.elevation_m, speedUnit)))}
         </View>
       </View>
 
@@ -115,11 +116,11 @@ export default function StatsScreen() {
         style={styles.card}
         accessible
         accessibilityRole="image"
-        accessibilityLabel={`Distance sur six mois : ${months.map((m) => `${monthName(m.month)} ${distance(m).toFixed(1)} ${distanceUnit(speedUnit)}`).join(', ')}`}
+        accessibilityLabel={t.stats.chartLabel(months.map((m) => `${monthName(m.month)} ${distance(m).toFixed(1)} ${distanceUnit(speedUnit)}`).join(', '))}
       >
-        <Text style={styles.cardTitle}>Distance sur 6 mois ({distanceUnit(speedUnit)})</Text>
+        <Text style={styles.cardTitle}>{t.stats.chart(distanceUnit(speedUnit))}</Text>
         <VictoryChart height={200} width={320} padding={{ top: 20, bottom: 40, left: 50, right: 20 }} domainPadding={24}>
-          <VictoryAxis tickFormat={months.map((m) => m.month.toLocaleDateString('fr-FR', { month: 'short' }))} />
+          <VictoryAxis tickFormat={months.map((m) => m.month.toLocaleDateString(locale, { month: 'short' }))} />
           <VictoryAxis dependentAxis />
           <VictoryBar
             data={months.map((m, i) => ({ x: i + 1, y: distance(m) }))}

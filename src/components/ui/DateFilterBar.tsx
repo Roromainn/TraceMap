@@ -3,10 +3,12 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-nativ
 import { useMapStore } from '../../stores/mapStore';
 import { DatePreset, DATE_PRESETS, parseDate } from '../../utils/dateFilter';
 import { colors } from '../../utils/colors';
+import { useI18n } from '../../i18n';
 
 /** Choix de la période affichée, partagé par le fil et la carte. */
 export function DateFilterBar() {
   const { dateFilter, setDateFilter } = useMapStore();
+  const { t } = useI18n();
   const [from, setFrom] = useState(dateFilter.from?.toLocaleDateString('fr-FR') ?? '');
   const [to, setTo] = useState(dateFilter.to?.toLocaleDateString('fr-FR') ?? '');
 
@@ -27,9 +29,9 @@ export function DateFilterBar() {
       style={[styles.input, value !== '' && !parseDate(value) && styles.inputInvalid]}
       value={value}
       onChangeText={onChange}
-      placeholder={`${label} JJ/MM/AAAA`}
+      placeholder={`${label} ${t.filter.placeholder}`}
       placeholderTextColor={colors.onSurfaceVariant}
-      accessibilityLabel={`${label}, au format jour, mois, année`}
+      accessibilityLabel={t.filter.hint(label)}
       keyboardType="numbers-and-punctuation"
     />
   );
@@ -37,7 +39,7 @@ export function DateFilterBar() {
   return (
     <View>
       <View style={styles.row}>
-        {(Object.keys(DATE_PRESETS) as DatePreset[]).map((preset) => {
+        {DATE_PRESETS.map((preset) => {
           const selected = dateFilter.preset === preset;
           return (
             <TouchableOpacity
@@ -47,18 +49,18 @@ export function DateFilterBar() {
               accessibilityRole="radio"
               accessibilityState={{ selected }}
             >
-              <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{DATE_PRESETS[preset]}</Text>
+              <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{t.filter[preset]}</Text>
             </TouchableOpacity>
           );
         })}
       </View>
       {dateFilter.preset === 'custom' && (
         <View style={styles.row}>
-          {field('Du', from, (text) => {
+          {field(t.filter.from, from, (text) => {
             setFrom(text);
             setDateFilter({ preset: 'custom', from: parseDate(text), to: parseDate(to) });
           })}
-          {field('Au', to, (text) => {
+          {field(t.filter.to, to, (text) => {
             setTo(text);
             setDateFilter({ preset: 'custom', from: parseDate(from), to: parseDate(text) });
           })}

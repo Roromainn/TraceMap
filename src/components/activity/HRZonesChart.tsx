@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { VictoryBar, VictoryChart, VictoryAxis } from 'victory-native';
 import { colors } from '../../utils/colors';
 import { averageHeartRate, timeInZones } from '../../utils/activityAnalysis';
+import { useI18n } from '../../i18n';
 
 interface HRZonesChartProps {
   points: Array<{ heart_rate: number | null; timestamp: Date }>;
@@ -19,6 +20,7 @@ const HR_ZONES = [
 ];
 
 export function HRZonesChart({ points }: HRZonesChartProps) {
+  const { t } = useI18n();
   const hrPoints = useMemo(
     () => points.filter((p): p is { heart_rate: number } & typeof p => p.heart_rate !== null),
     [points]
@@ -38,8 +40,8 @@ export function HRZonesChart({ points }: HRZonesChartProps) {
     return (
       <View style={styles.empty}>
         <Text style={styles.emptyIcon}>💓</Text>
-        <Text style={styles.emptyText}>Aucune donnée de fréquence cardiaque</Text>
-        <Text style={styles.emptySubtext}>Importez un fichier GPX avec données FC (Garmin, Polar…)</Text>
+        <Text style={styles.emptyText}>{t.charts.noHr}</Text>
+        <Text style={styles.emptySubtext}>{t.charts.noHrHint}</Text>
       </View>
     );
   }
@@ -50,11 +52,11 @@ export function HRZonesChart({ points }: HRZonesChartProps) {
       testID="hr-zones-chart"
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`Temps par zone cardiaque : ${zoneData.map((d) => `zone ${d.zone}, ${d.y} minutes`).join(' ; ')}`}
+      accessibilityLabel={t.charts.zones(zoneData.map((d) => t.charts.zone(d.zone, d.y)).join(' ; '))}
     >
       <View style={styles.summary}>
         <Text style={styles.summaryText}>
-          FC moy. <Text style={styles.summaryValue}>
+          {t.charts.averageHr} <Text style={styles.summaryValue}>
             {averageHeartRate(hrPoints)} bpm
           </Text>
         </Text>

@@ -3,12 +3,14 @@ import { View, Text, StyleSheet } from 'react-native';
 import { VictoryLine, VictoryChart, VictoryAxis, VictoryArea } from 'victory-native';
 import { colors } from '../../utils/colors';
 import { averageHeartRate } from '../../utils/activityAnalysis';
+import { useI18n } from '../../i18n';
 
 interface HREvolutionChartProps {
   points: Array<{ heart_rate: number | null; timestamp: Date }>;
 }
 
 export function HREvolutionChart({ points }: HREvolutionChartProps) {
+  const { t } = useI18n();
   // Filtrer les points avec FC valide
   const hrPoints = useMemo(
     () => points.filter((p): p is { heart_rate: number; timestamp: Date } => p.heart_rate !== null),
@@ -32,7 +34,7 @@ export function HREvolutionChart({ points }: HREvolutionChartProps) {
     return (
       <View style={styles.empty}>
         <Text style={styles.emptyIcon}>💓</Text>
-        <Text style={styles.emptyText}>Aucune donnée de fréquence cardiaque</Text>
+        <Text style={styles.emptyText}>{t.charts.noHr}</Text>
       </View>
     );
   }
@@ -47,7 +49,7 @@ export function HREvolutionChart({ points }: HREvolutionChartProps) {
       testID="hr-evolution-chart"
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`Évolution de la fréquence cardiaque : minimum ${minHR}, moyenne ${avgHR}, maximum ${maxHR} battements par minute`}
+      accessibilityLabel={t.charts.hrEvolution(minHR, avgHR, maxHR)}
     >
       {/* Stats résumé */}
       <View style={styles.stats}>
@@ -56,7 +58,7 @@ export function HREvolutionChart({ points }: HREvolutionChartProps) {
           <Text style={[styles.statValue, { color: colors.hrZone2 }]}>{minHR}</Text>
         </View>
         <View style={styles.statItem}>
-          <Text style={styles.statLabel}>Moy</Text>
+          <Text style={styles.statLabel}>{t.charts.average}</Text>
           <Text style={[styles.statValue, { color: colors.hrZone3 }]}>{avgHR}</Text>
         </View>
         <View style={styles.statItem}>
