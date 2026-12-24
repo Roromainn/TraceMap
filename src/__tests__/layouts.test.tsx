@@ -10,9 +10,10 @@ import ActivityLayout from '../app/activity/_layout';
 import { useMapStore } from '../stores/mapStore';
 import { useSessionStore } from '../stores/sessionStore';
 import { supabase } from './helpers/supabaseMock';
-import { route, router, tabNavigation } from './helpers/routerMock';
+import { route, router, navigateToTab } from './helpers/routerMock';
 
 jest.mock('expo-router', () => require('./helpers/routerMock'));
+jest.mock('expo-router/js-tabs', () => require('./helpers/routerMock'));
 
 const signedOut = () => useSessionStore.setState({ user: null, session: null, isLoading: true });
 
@@ -59,7 +60,7 @@ describe('other layouts', () => {
     const screen = render(<TabsLayout />);
     expect(loadActivities).toHaveBeenCalled();
     fireEvent.press(screen.getByLabelText('Profile'));
-    expect(tabNavigation.navigate).toHaveBeenCalledWith('profile');
+    expect(navigateToTab).toHaveBeenCalledWith('profile');
     expect(screen.getByLabelText('Feed').props.accessibilityState).toEqual({ selected: true });
   });
 });

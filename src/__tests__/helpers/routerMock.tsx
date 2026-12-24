@@ -15,7 +15,7 @@ export const Stack = Object.assign(({ children }: any) => <View testID="stack">{
   Screen: (_props: any) => null,
 });
 
-export const tabNavigation = { navigate: jest.fn() };
+export const navigateToTab = jest.fn();
 
 export const Tabs = Object.assign(
   ({ children, tabBar }: any) => {
@@ -23,7 +23,7 @@ export const Tabs = Object.assign(
     return tabBar({
       state: { index: 0, routes: screens.map((s) => ({ key: s.props.name, name: s.props.name })) },
       descriptors: Object.fromEntries(screens.map((s) => [s.props.name, { options: s.props.options }])),
-      navigation: tabNavigation,
+      navigateToTab,
     });
   },
   { Screen: (_props: any) => null }

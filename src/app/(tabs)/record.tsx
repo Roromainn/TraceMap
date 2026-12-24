@@ -273,7 +273,7 @@ export default function RecordScreen() {
               </TouchableOpacity>
             </View>
 
-            <ScrollView style={styles.modalBody} contentContainerStyle={{ paddingBottom: bottom }}>
+            <ScrollView style={styles.modalBody}>
               {trackPoints.length > 0 && (
                 <View style={styles.modalMapContainer}>
                   <TerrainMap points={trackPoints} />
@@ -313,7 +313,7 @@ export default function RecordScreen() {
               </View>
             </ScrollView>
 
-            <View style={styles.modalFooter}>
+            <View style={[styles.modalFooter, { paddingBottom: bottom + 24 }]}>
               <TouchableOpacity style={[styles.modalButton, styles.discardButton]} onPress={handleDiscard} accessibilityRole="button">
                 <Text style={styles.discardButtonText}>Discard</Text>
               </TouchableOpacity>

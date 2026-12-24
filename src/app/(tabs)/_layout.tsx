@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Tabs } from 'expo-router';
+import { BottomTabBarProps, Tabs } from 'expo-router/js-tabs';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../utils/colors';
@@ -8,12 +8,12 @@ import { useMapStore } from '../../stores/mapStore';
 import { useSessionStore } from '../../stores/sessionStore';
 import { useI18n } from '../../i18n';
 
-function KINETICTabBar({ state, descriptors, navigation }: any) {
+function KINETICTabBar({ state, descriptors, navigateToTab }: BottomTabBarProps) {
   // La barre de navigation du téléphone recouvre le bas de l'écran.
   const { bottom } = useSafeAreaInsets();
   return (
     <View style={[styles.tabBar, { paddingBottom: bottom + 8 }]}>
-      {state.routes.map((route: any, index: number) => {
+      {state.routes.map((route, index) => {
         const { options } = descriptors[route.key];
         const isFocused = state.index === index;
         const color = isFocused ? colors.primary : colors.onSurfaceVariant;
@@ -23,9 +23,7 @@ function KINETICTabBar({ state, descriptors, navigation }: any) {
           <TouchableOpacity
             key={route.key}
             style={styles.tabItem}
-            onPress={() => {
-              navigation.navigate(route.name);
-            }}
+            onPress={() => navigateToTab(route.key)}
             activeOpacity={0.7}
             accessibilityRole="tab"
             accessibilityState={{ selected: isFocused }}
