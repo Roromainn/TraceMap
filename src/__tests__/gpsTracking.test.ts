@@ -1,3 +1,4 @@
+import { PermissionsAndroid, Platform } from 'react-native';
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import { watchPosition } from '../services/gpsTracking';
@@ -44,6 +45,19 @@ describe('watchPosition', () => {
 
     stop();
     expect(stopUpdates).toHaveBeenCalledWith(taskName);
+  });
+
+  it('asks to show the notification on Android 13, and records even if that fails', async () => {
+    permission.mockResolvedValue({ status: 'granted' });
+    const os = jest.replaceProperty(Platform, 'OS', 'android');
+    const version = jest.spyOn(Platform, 'Version', 'get').mockReturnValue(34);
+    const ask = jest.spyOn(PermissionsAndroid, 'request').mockRejectedValueOnce(new Error('no activity'));
+    (await watchPosition(jest.fn()))();
+    expect(ask).toHaveBeenCalled();
+    expect(start).toHaveBeenCalled();
+    version.mockRestore();
+    ask.mockRestore();
+    os.restore();
   });
 
   it('stops a service nobody listens to, even if stopping fails', async () => {

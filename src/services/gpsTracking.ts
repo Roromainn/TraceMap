@@ -1,3 +1,4 @@
+import { PermissionsAndroid, Platform } from 'react-native';
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import type { TrackPoint } from '../utils/activity';
@@ -32,6 +33,17 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(RECORDING_TASK,
 });
 
 /**
+ * Depuis Android 13, la notification du suivi n'apparaît qu'avec cette autorisation.
+ * Un refus n'empêche pas d'enregistrer.
+ */
+async function askForNotification() {
+  if (Platform.OS !== 'android' || Number(Platform.Version) < 33) return;
+  await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS).catch((error) =>
+    console.warn('[GPSTracking] Notification permission error:', error)
+  );
+}
+
+/**
  * Suit la position, écran éteint compris, et remet chaque mesure à `onPoint`. Renvoie la
  * fonction d'arrêt. Le service de premier plan (avec sa notification) n'a besoin que de
  * l'autorisation de premier plan : ne pas exiger celle d'arrière-plan.
@@ -45,6 +57,7 @@ export async function watchPosition(onPoint: (point: TrackPoint) => void): Promi
     });
   if (!granted) throw new Error('Location permissions denied');
 
+  await askForNotification();
   listener = onPoint;
   await Location.startLocationUpdatesAsync(RECORDING_TASK, {
     accuracy: Location.Accuracy.High,
