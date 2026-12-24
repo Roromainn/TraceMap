@@ -1,0 +1,32 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Versions tied to the Expo SDK: they move together, by hand.
+      - dependency-name: expo
+      - dependency-name: expo-*
+      - dependency-name: jest-expo
+      - dependency-name: babel-preset-expo
+      - dependency-name: '@expo/*'
+      - dependency-name: react
+      - dependency-name: react-dom
+      - dependency-name: react-test-renderer
+      - dependency-name: react-native
+      - dependency-name: react-native-*
+      - dependency-name: '@react-native*'
+      - dependency-name: '@maplibre/*'
+      # Major versions break things; review them on purpose.
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
