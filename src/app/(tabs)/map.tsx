@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
-import MapLibreGL from '@maplibre/maplibre-react-native';
-import { boundsOf, MAP_STYLE_URL } from '../../components/map/mapStyle';
+import { Camera, GeoJSONSource, Layer, LineLayerSpecification, Map as MapLibreMap } from '@maplibre/maplibre-react-native';
+import { boundsOf, MAP_PADDING, MAP_STYLE_URL } from '../../components/map/mapStyle';
 import { DateFilterBar } from '../../components/ui/DateFilterBar';
 import { useMapStore } from '../../stores/mapStore';
 import { useSettingsStore } from '../../stores/settingsStore';
@@ -14,20 +14,19 @@ import { useI18n } from '../../i18n';
 /** Couleurs distinctes, reprises en boucle. */
 const PALETTE = ['#F97316', '#2563EB', '#059669', '#DC2626', '#7C3AED', '#DB2777', '#0891B2', '#4D7C0F'];
 
-type LineStyle = React.ComponentProps<typeof MapLibreGL.LineLayer>['style'];
+type LineStyle = Required<Pick<LineLayerSpecification, 'paint' | 'layout'>>;
 
 // Les deux styles fixent les mêmes propriétés : la couche native garde celles qu'on omet.
 const TRACE_STYLE: LineStyle = {
-  lineColor: ['get', 'color'],
-  lineWidth: 4,
-  lineOpacity: 1,
-  lineBlur: 0,
-  lineCap: 'round',
-  lineJoin: 'round',
+  paint: { 'line-color': ['get', 'color'], 'line-width': 4, 'line-opacity': 1, 'line-blur': 0 },
+  layout: { 'line-cap': 'round', 'line-join': 'round' },
 };
 
 /** Traits translucides qui se cumulent : plus un chemin est parcouru, plus il ressort. */
-const HEAT_STYLE: LineStyle = { ...TRACE_STYLE, lineColor: '#DC2626', lineWidth: 10, lineOpacity: 0.3, lineBlur: 3 };
+const HEAT_STYLE: LineStyle = {
+  ...TRACE_STYLE,
+  paint: { 'line-color': '#DC2626', 'line-width': 10, 'line-opacity': 0.3, 'line-blur': 3 },
+};
 
 /** Toutes les traces de la période, ou leur carte de chaleur. */
 export default function MapScreen() {
@@ -79,16 +78,19 @@ export default function MapScreen() {
         </View>
       </View>
       <View style={styles.map} accessible accessibilityLabel={t.map.label(lines.features.length)}>
-        <MapLibreGL.MapView style={{ flex: 1 }} mapStyle={MAP_STYLE_URL}>
-          <MapLibreGL.Camera bounds={bounds} pitch={tilted ? 60 : 0} animationMode="flyTo" animationDuration={900} />
-          <MapLibreGL.ShapeSource
+        <MapLibreMap style={{ flex: 1 }} mapStyle={MAP_STYLE_URL}>
+          <Camera bounds={bounds} padding={MAP_PADDING} pitch={tilted ? 60 : 0} easing="fly" duration={900} />
+          <GeoJSONSource
             id="all-traces-source"
-            shape={lines}
-            onPress={(event) => setSelectedId(event.features[0]?.properties?.id ?? null)}
+            data={lines}
+            onPress={({ nativeEvent }) => {
+              const [feature] = 'features' in nativeEvent ? nativeEvent.features : [];
+              setSelectedId((feature?.properties?.id as string) ?? null);
+            }}
           >
-            <MapLibreGL.LineLayer id="all-traces-layer" style={heatmap ? HEAT_STYLE : TRACE_STYLE} />
-          </MapLibreGL.ShapeSource>
-        </MapLibreGL.MapView>
+            <Layer id="all-traces-layer" type="line" {...(heatmap ? HEAT_STYLE : TRACE_STYLE)} />
+          </GeoJSONSource>
+        </MapLibreMap>
         {lines.features.length === 0 && (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{t.map.empty}</Text>

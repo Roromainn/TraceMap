@@ -15,6 +15,7 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import ReplayPlayer from '../../components/activity/ReplayPlayer';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '../../utils/colors';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '../../i18n';
 
 export default function ActivityDetailScreen() {
@@ -25,6 +26,7 @@ export default function ActivityDetailScreen() {
   const [tilted, setTilted] = useState(false);
   const { speedUnit } = useSettingsStore();
   const { t, locale } = useI18n();
+  const { bottom } = useSafeAreaInsets();
 
   useEffect(() => {
     if (!id) return;
@@ -59,7 +61,7 @@ export default function ActivityDetailScreen() {
   }
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: bottom }}>
       {/* Map */}
       <View style={styles.mapContainer} accessible accessibilityLabel={t.detail.routeMap}>
         {activity.points.length >= 2 ? (

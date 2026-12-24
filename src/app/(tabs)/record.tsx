@@ -11,6 +11,7 @@ import { ACTIVITY_TYPES, ActivityType } from '../../utils/activity';
 import { formatTimer } from '../../utils/format';
 import { distanceUnit, elevationUnit, formatSpeed, SPEED_UNITS, toDistance, toElevation } from '../../utils/units';
 import { useSettingsStore } from '../../stores/settingsStore';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '../../i18n';
 
 
@@ -20,6 +21,7 @@ export default function RecordScreen() {
   const { addActivity } = useMapStore();
   const { speedUnit } = useSettingsStore();
   const { t, locale } = useI18n();
+  const { bottom } = useSafeAreaInsets();
   
   const {
     status,
@@ -271,7 +273,7 @@ export default function RecordScreen() {
               </TouchableOpacity>
             </View>
 
-            <ScrollView style={styles.modalBody}>
+            <ScrollView style={styles.modalBody} contentContainerStyle={{ paddingBottom: bottom }}>
               {trackPoints.length > 0 && (
                 <View style={styles.modalMapContainer}>
                   <TerrainMap points={trackPoints} />

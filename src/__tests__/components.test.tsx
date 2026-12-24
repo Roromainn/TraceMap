@@ -11,13 +11,13 @@ import { TerrainMap } from '../components/map/TerrainMap';
 import { trackPoints } from './helpers/fixtures';
 
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
+jest.mock('expo-file-system', () => ({ File: jest.fn(() => ({ text: async () => '<gpx/>' })) }));
 const pick = DocumentPicker.getDocumentAsync as jest.Mock;
 
 describe('ImportButton', () => {
   const onFile = jest.fn();
   beforeEach(() => {
     jest.clearAllMocks();
-    global.fetch = jest.fn(async () => ({ text: async () => '<gpx/>' })) as any;
   });
 
   const press = async (result: unknown) => {

@@ -22,7 +22,10 @@ updates:
       - dependency-name: react-native-*
       - dependency-name: '@react-native*'
       - dependency-name: '@maplibre/*'
-      - dependency-name: '@shopify/react-native-skia'
+      - dependency-name: jest
+      - dependency-name: '@types/jest'
+      - dependency-name: '@types/react'
+      - dependency-name: typescript
       # Major versions break things; review them on purpose.
       - dependency-name: '*'
         update-types: ['version-update:semver-major']

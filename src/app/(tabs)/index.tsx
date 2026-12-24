@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
   },
   gradientOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: '#000',
     opacity: 0.15,
   },

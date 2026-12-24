@@ -1,4 +1,4 @@
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import type { Activity } from './activities';
 import { ExportFormat, exportFileName, toGPX, toTCX } from '../utils/exportFormats';

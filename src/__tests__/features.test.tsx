@@ -2,7 +2,7 @@ import React from 'react';
 import { Alert, Modal } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import * as Sharing from 'expo-sharing';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import MapScreen from '../app/(tabs)/map';
 import StatsScreen from '../app/(tabs)/stats';
 import { DateFilterBar } from '../components/ui/DateFilterBar';
@@ -84,7 +84,7 @@ describe('tracks and units', () => {
   it('downsamples keeping both ends', () => {
     expect(downsample([1, 2, 3, 4, 5], 3)).toEqual([1, 3, 5]);
     expect(previewOf(trackPoints(2))).toEqual([[4, 45], [4, 45.000225]]);
-    expect(boundsOf([[4, 45], [5, 46]]).ne[0]).toBeCloseTo(5.001);
+    expect(boundsOf([[4, 45], [5, 46]])[2]).toBeCloseTo(5.001);
   });
 
   it('measures distance, speed and splits', () => {
@@ -175,12 +175,12 @@ describe('MapScreen', () => {
     useMapStore.setState({ activities: [activity('a'), activity('b'), activity('sans', new Date(), [])] });
     const screen = render(<MapScreen />);
     expect(screen.getByLabelText('Map of 2 routes')).toBeTruthy();
-    act(() => screen.getByTestId('map-source').props.onPress({ features: [{ properties: { id: 'b' } }] }));
+    act(() => screen.getByTestId('map-source').props.onPress({ nativeEvent: { features: [{ properties: { id: 'b' } }] } }));
     fireEvent.press(screen.getByText('sortie b'));
     expect(router.push).toHaveBeenCalledWith('/activity/b');
-    act(() => screen.getByTestId('map-source').props.onPress({ features: [] }));
+    act(() => screen.getByTestId('map-source').props.onPress({ nativeEvent: {} }));
     fireEvent.press(screen.getByText('Heatmap'));
-    expect(screen.getByTestId('map-line').props.style.lineOpacity).toBeLessThan(1);
+    expect(screen.getByTestId('map-line').props.paint['line-opacity']).toBeLessThan(1);
     fireEvent.press(screen.getByText('Tilted view'));
     expect(screen.getByTestId('map-camera').props.pitch).toBe(60);
   });

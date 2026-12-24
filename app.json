@@ -5,8 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "tracemap",
-    "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.tracemap.app",
@@ -30,6 +29,8 @@
     },
     "plugins": [
       "expo-router",
+      "expo-font",
+      "@maplibre/maplibre-react-native",
       [
         "expo-secure-store",
         {

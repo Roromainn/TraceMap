@@ -11,14 +11,10 @@ jest.mock('@maplibre/maplibre-react-native', () => {
   const React = require('react');
   const stub = (name) => (props) => React.createElement(View, { ...props, testID: name });
   return {
-    __esModule: true,
-    default: {
-      MapView: stub('map-view'),
-      Camera: stub('map-camera'),
-      ShapeSource: stub('map-source'),
-      LineLayer: stub('map-line'),
-      CircleLayer: stub('map-circle'),
-    },
+    Map: stub('map-view'),
+    Camera: stub('map-camera'),
+    GeoJSONSource: stub('map-source'),
+    Layer: (props) => React.createElement(View, { ...props, testID: `map-${props.type}` }),
   };
 });
 
@@ -33,7 +29,9 @@ jest.mock('victory-native', () => {
   return { VictoryChart: Pass, VictoryAxis: Axis, VictoryBar: () => null, VictoryLine: () => null, VictoryArea: () => null };
 });
 
-jest.mock('expo-file-system', () => ({ cacheDirectory: 'file:///cache/', writeAsStringAsync: jest.fn() }));
+jest.mock('expo-file-system/legacy', () => ({ cacheDirectory: 'file:///cache/', writeAsStringAsync: jest.fn() }));
+// Zones sûres sans module natif.
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-sharing', () => ({ isAvailableAsync: jest.fn(async () => true), shareAsync: jest.fn() }));
 
 // Les journaux de l'application ne doivent pas noyer le résultat des tests.

@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
-import MapLibreGL from '@maplibre/maplibre-react-native';
-import { boundsOf, MAP_STYLE_URL } from './mapStyle';
+import { Camera, GeoJSONSource, Layer, Map as MapLibreMap } from '@maplibre/maplibre-react-native';
+import { boundsOf, MAP_PADDING, MAP_STYLE_URL } from './mapStyle';
 import type { TrackPoint } from '../../utils/activity';
 
 type Position = Pick<TrackPoint, 'lat' | 'lng' | 'altitude_m'>;
@@ -18,13 +18,14 @@ export function TerrainMap({ points, marker, tilted = false }: TerrainMapProps) 
   // Mémorisé : un cadrage recalculé à chaque rendu relancerait l'animation de la caméra.
   const bounds = useMemo(() => boundsOf(points.map((p) => [p.lng, p.lat])), [points]);
 
+  // « texture » : la carte vit dans un défilement et dans une fenêtre aux coins arrondis.
   return (
-    <MapLibreGL.MapView style={{ flex: 1 }} mapStyle={MAP_STYLE_URL}>
-      <MapLibreGL.Camera bounds={bounds} pitch={tilted ? 60 : 0} animationMode="flyTo" animationDuration={900} />
+    <MapLibreMap style={{ flex: 1 }} mapStyle={MAP_STYLE_URL} androidView="texture">
+      <Camera bounds={bounds} padding={MAP_PADDING} pitch={tilted ? 60 : 0} easing="fly" duration={900} />
       {points.length >= 2 && (
-        <MapLibreGL.ShapeSource
+        <GeoJSONSource
           id="trace-source"
-          shape={{
+          data={{
             type: 'Feature',
             geometry: {
               type: 'LineString',
@@ -33,23 +34,26 @@ export function TerrainMap({ points, marker, tilted = false }: TerrainMapProps) 
             properties: {},
           }}
         >
-          <MapLibreGL.LineLayer
+          <Layer
             id="trace-layer"
-            style={{ lineColor: '#F97316', lineWidth: 4, lineCap: 'round', lineJoin: 'round' }}
+            type="line"
+            paint={{ 'line-color': '#F97316', 'line-width': 4 }}
+            layout={{ 'line-cap': 'round', 'line-join': 'round' }}
           />
-        </MapLibreGL.ShapeSource>
+        </GeoJSONSource>
       )}
       {marker && (
-        <MapLibreGL.ShapeSource
+        <GeoJSONSource
           id="marker-source"
-          shape={{ type: 'Feature', geometry: { type: 'Point', coordinates: [marker.lng, marker.lat] }, properties: {} }}
+          data={{ type: 'Feature', geometry: { type: 'Point', coordinates: [marker.lng, marker.lat] }, properties: {} }}
         >
-          <MapLibreGL.CircleLayer
+          <Layer
             id="marker-layer"
-            style={{ circleRadius: 8, circleColor: '#1F2937', circleStrokeColor: '#FFFFFF', circleStrokeWidth: 3 }}
+            type="circle"
+            paint={{ 'circle-radius': 8, 'circle-color': '#1F2937', 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 3 }}
           />
-        </MapLibreGL.ShapeSource>
+        </GeoJSONSource>
       )}
-    </MapLibreGL.MapView>
+    </MapLibreMap>
   );
 }

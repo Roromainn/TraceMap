@@ -46,7 +46,7 @@
 
 ### Prerequisites
 
-- **Node.js** 18+
+- **Node.js** 22.13+
 - **Docker** (local Supabase database)
 - **Android Studio** (SDK, and a phone or an emulator)
 - A free [MapTiler](https://www.maptiler.com/) key

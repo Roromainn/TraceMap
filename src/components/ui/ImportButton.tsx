@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, StyleProp, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
+import { File } from 'expo-file-system';
 import { colors } from '../../utils/colors';
 import { useI18n } from '../../i18n';
 
@@ -42,8 +43,7 @@ export function ImportButton({ onFileSelected, style }: ImportButtonProps) {
       }
 
       // Read file content
-      const response = await fetch(file.uri);
-      const content = await response.text();
+      const content = await new File(file.uri).text();
 
       onFileSelected(content, file.name);
     } catch (error) {

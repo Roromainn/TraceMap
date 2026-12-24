@@ -2,14 +2,17 @@ import React, { useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../utils/colors';
 import { useMapStore } from '../../stores/mapStore';
 import { useSessionStore } from '../../stores/sessionStore';
 import { useI18n } from '../../i18n';
 
 function KINETICTabBar({ state, descriptors, navigation }: any) {
+  // La barre de navigation du téléphone recouvre le bas de l'écran.
+  const { bottom } = useSafeAreaInsets();
   return (
-    <View style={styles.tabBar}>
+    <View style={[styles.tabBar, { paddingBottom: bottom + 8 }]}>
       {state.routes.map((route: any, index: number) => {
         const { options } = descriptors[route.key];
         const isFocused = state.index === index;
@@ -121,7 +124,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: colors.white,
     paddingTop: 12,
-    paddingBottom: 28,
     paddingHorizontal: 0,
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
