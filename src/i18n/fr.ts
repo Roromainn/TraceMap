@@ -26,6 +26,8 @@ export const fr: Texts = {
     credentials: 'E-mail ou mot de passe incorrect.',
     registered: 'Un compte existe déjà avec cet e-mail.',
     locationDenied: 'Accès à la position refusé',
+    locationApproximate: 'Autorisez la position exacte dans les réglages de l’application',
+    locationOff: 'Activez la localisation du téléphone pour enregistrer',
     gpxNoTrack: 'GPX invalide : aucune trace',
     gpxNoPoints: 'GPX invalide : aucun point dans la trace',
     sharing: 'Partage indisponible sur cet appareil',

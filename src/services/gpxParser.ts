@@ -59,28 +59,30 @@ function extractHeartRate(pt: any): number | null {
   return null;
 }
 
-export async function parseGPX(gpxContent: string): Promise<ActivityData> {
+/** Nom de la piste, références numériques (« &#39; ») comprises : le lecteur XML les laisse telles quelles. */
+function trackName(raw: unknown): string {
+  return String(raw ?? '')
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .trim();
+}
+
+export async function parseGPX(gpxContent: string): Promise<ActivityData & { name: string }> {
   const parser = new XMLParser({
     ignoreAttributes: false,
     attributeNamePrefix: '@_',
-    isArray: (name) => name === 'trkpt' || name === 'trkseg',
+    isArray: (name) => name === 'trk' || name === 'trkseg' || name === 'trkpt',
     // fast-xml-parser ne résout jamais les entités externes (pas de risque XXE).
   });
 
   const result = parser.parse(gpxContent);
 
-  // Support multiple trksegs
-  const trk = result.gpx?.trk;
-  if (!trk) throw new Error(getI18n().t.errors.gpxNoTrack);
+  // Plusieurs pistes et plusieurs segments : leurs points se suivent.
+  const tracks: any[] = result.gpx?.trk ?? [];
+  if (tracks.length === 0) throw new Error(getI18n().t.errors.gpxNoTrack);
 
-  const trksegs = Array.isArray(trk.trkseg) ? trk.trkseg : [trk.trkseg];
-  const allTrackPoints: any[] = [];
-  for (const seg of trksegs) {
-    if (seg?.trkpt) {
-      const pts = Array.isArray(seg.trkpt) ? seg.trkpt : [seg.trkpt];
-      allTrackPoints.push(...pts);
-    }
-  }
+  const allTrackPoints: any[] = tracks.flatMap((trk) =>
+    (trk.trkseg ?? []).flatMap((seg: any) => seg.trkpt ?? [])
+  );
 
   if (allTrackPoints.length === 0) {
     throw new Error(getI18n().t.errors.gpxNoPoints);
@@ -123,10 +125,6 @@ export async function parseGPX(gpxContent: string): Promise<ActivityData> {
     if (diff > 0) elevationGain += diff;
   }
 
-  const timestamps = points.map((p) => p.timestamp.getTime());
-  const duration = (Math.max(...timestamps) - Math.min(...timestamps)) / 1000;
-  const avgSpeed = duration > 0 ? totalDistance / duration : 0;
-
   // Calculate ACTIVE duration (sum of time intervals where speed > 0)
   let activeDuration = 0;
   const MOVEMENT_THRESHOLD_MS = 0.5; // Minimum speed to count as "active" (m/s)
@@ -137,11 +135,15 @@ export async function parseGPX(gpxContent: string): Promise<ActivityData> {
     }
   }
 
+  // Même durée que celle enregistrée, comme pour un enregistrement : les arrêts ne comptent pas.
+  const avgSpeed = activeDuration > 0 ? totalDistance / activeDuration : 0;
+
   // Average HR (exclude nulls)
   const avgHr = averageHeartRate(points);
 
 
   return {
+    name: trackName(tracks[0].name),
     stats: {
       distance_m: totalDistance,
       elevation_m: elevationGain,
@@ -149,7 +151,7 @@ export async function parseGPX(gpxContent: string): Promise<ActivityData> {
       avg_speed_ms: avgSpeed,
       avg_hr: avgHr,
       started_at: points[0].timestamp,
-      type: activityType(Array.isArray(trk) ? trk[0]?.type : trk.type),
+      type: activityType(tracks[0].type),
     },
     points,
   };

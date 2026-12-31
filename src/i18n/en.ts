@@ -25,6 +25,8 @@ export const en = {
     credentials: 'Wrong email or password.',
     registered: 'This email already has an account.',
     locationDenied: 'Location permissions denied',
+    locationApproximate: 'Allow precise location in the app settings to record',
+    locationOff: 'Turn on location on your phone to record',
     gpxNoTrack: 'Invalid GPX: No track found',
     gpxNoPoints: 'Invalid GPX: No track points found',
     sharing: 'Sharing is not available on this device',

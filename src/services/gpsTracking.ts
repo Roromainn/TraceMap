@@ -50,13 +50,14 @@ async function askForNotification() {
  * l'autorisation de premier plan : ne pas exiger celle d'arrière-plan.
  */
 export async function watchPosition(onPoint: (point: TrackPoint) => void): Promise<() => void> {
-  const granted = await Location.requestForegroundPermissionsAsync()
-    .then(({ status }) => status === 'granted')
-    .catch((error) => {
-      console.error('[GPSTracking] Permission error:', error);
-      return false;
-    });
-  if (!granted) throw new Error(getI18n().t.errors.locationDenied);
+  const permission = await Location.requestForegroundPermissionsAsync().catch((error) => {
+    console.error('[GPSTracking] Permission error:', error);
+    return null;
+  });
+  if (permission?.status !== 'granted') throw new Error(getI18n().t.errors.locationDenied);
+  // Sans position exacte ou localisation coupée, le suivi démarre mais n'enregistre rien d'utile.
+  if (permission.android?.accuracy === 'coarse') throw new Error(getI18n().t.errors.locationApproximate);
+  if (!(await Location.hasServicesEnabledAsync())) throw new Error(getI18n().t.errors.locationOff);
 
   await askForNotification();
   listener = onPoint;

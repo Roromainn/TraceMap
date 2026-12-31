@@ -12,8 +12,8 @@ export type ExportFormat = 'gpx' | 'tcx';
 const GPX_TYPES: Record<ActivityType, string> = { run: 'running', ride: 'cycling', hike: 'hiking', other: 'other' };
 const TCX_SPORTS: Record<ActivityType, string> = { run: 'Running', ride: 'Biking', hike: 'Other', other: 'Other' };
 
-const escape = (text: string) =>
-  text.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const ENTITIES: Record<string, string> = { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' };
+const escape = (text: string) => text.replace(/[<>&"']/g, (c) => ENTITIES[c]);
 
 export function toGPX({ title, stats, points }: Exportable): string {
   const track = points.map((p) => {
@@ -41,7 +41,7 @@ export function toTCX({ stats, points }: Exportable): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">
 <Activities><Activity Sport="${TCX_SPORTS[stats.type]}"><Id>${start}</Id>
-<Lap StartTime="${start}"><TotalTimeSeconds>${stats.duration_s}</TotalTimeSeconds><DistanceMeters>${stats.distance_m.toFixed(1)}</DistanceMeters><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>
+<Lap StartTime="${start}"><TotalTimeSeconds>${stats.duration_s}</TotalTimeSeconds><DistanceMeters>${stats.distance_m.toFixed(1)}</DistanceMeters><Calories>0</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>
 ${track.join('\n')}
 </Track></Lap></Activity></Activities>
 </TrainingCenterDatabase>

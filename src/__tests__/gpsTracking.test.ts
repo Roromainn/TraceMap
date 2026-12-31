@@ -6,6 +6,7 @@ import { watchPosition } from '../services/gpsTracking';
 jest.mock('expo-location', () => ({
   Accuracy: { High: 4 },
   requestForegroundPermissionsAsync: jest.fn(),
+  hasServicesEnabledAsync: jest.fn(async () => true),
   startLocationUpdatesAsync: jest.fn(async () => {}),
   stopLocationUpdatesAsync: jest.fn(async () => {}),
 }));
@@ -27,6 +28,15 @@ describe('watchPosition', () => {
     await expect(watchPosition(jest.fn())).rejects.toThrow('denied');
     permission.mockRejectedValueOnce(new Error('broken'));
     await expect(watchPosition(jest.fn())).rejects.toThrow('denied');
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it('refuses to record with an approximate or switched off location', async () => {
+    permission.mockResolvedValueOnce({ status: 'granted', android: { accuracy: 'coarse' } });
+    await expect(watchPosition(jest.fn())).rejects.toThrow('precise');
+    permission.mockResolvedValueOnce({ status: 'granted' });
+    (Location.hasServicesEnabledAsync as jest.Mock).mockResolvedValueOnce(false);
+    await expect(watchPosition(jest.fn())).rejects.toThrow('Turn on location');
     expect(start).not.toHaveBeenCalled();
   });
 

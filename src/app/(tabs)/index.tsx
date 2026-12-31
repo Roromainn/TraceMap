@@ -42,8 +42,8 @@ export default function FeedScreen() {
       return;
     }
     try {
-      const activity = await parseGPX(content);
-      await addActivity(activity, fileName.replace(/\.gpx$/i, ''), 'gpx_import');
+      const { name, ...activity } = await parseGPX(content);
+      await addActivity(activity, name || fileName.replace(/\.gpx$/i, ''), 'gpx_import');
       showSuccess(t.feed.imported);
     } catch (e: any) {
       showError(e.message || t.feed.importFailed);

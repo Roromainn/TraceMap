@@ -1,3 +1,4 @@
+import { toGPX } from '../utils/exportFormats';
 import { parseGPX } from '../services/gpxParser';
 
 const gpx = (segments: string) => `<?xml version="1.0"?><gpx><trk>${segments}</trk></gpx>`;
@@ -51,5 +52,21 @@ describe('parseGPX', () => {
   it('rejects a file without track or points', async () => {
     await expect(parseGPX('<gpx></gpx>')).rejects.toThrow('No track found');
     await expect(parseGPX(gpx('<trkseg></trkseg>'))).rejects.toThrow('No track points');
+  });
+});
+
+describe('round trip', () => {
+  it('reads every track, the title and the speed over moving time', async () => {
+    const stats = { started_at: new Date(0), type: 'run' as const, duration_s: 20, distance_m: 22 };
+    const at = (lat: number, s: number) => ({ lat, lng: 4, altitude_m: 0, speed_ms: 0, heart_rate: null, timestamp: new Date(s * 1000) });
+    const title = "Sortie d'été <10> & retour";
+    const xml = toGPX({ title, stats, points: [at(45, 0), at(45.0001, 10), at(45.0001, 3600), at(45.0002, 3610)] });
+    const parsed = await parseGPX(xml);
+    expect(parsed.name).toBe(title);
+    expect(parsed.stats.duration_s).toBe(20);
+    expect(parsed.stats.avg_speed_ms).toBeCloseTo(1.11, 1);
+    const two = xml.replace('</gpx>', '<trk><name>b</name><trkseg><trkpt lat="45.0003" lon="4"/></trkseg></trk></gpx>');
+    expect((await parseGPX(two)).points).toHaveLength(5);
+    expect((await parseGPX(xml.replace(/<name>.*<\/name>/, '<name>d&#39;ici</name>'))).name).toBe("d'ici");
   });
 });
