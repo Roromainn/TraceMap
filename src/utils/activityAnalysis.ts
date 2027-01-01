@@ -113,11 +113,15 @@ export function speedProfile(points: AnalysisPoint[], buckets = 100) {
   return profile;
 }
 
+const MIN_TIMED_M = 100;
+
 /** Découpe la trace en tronçons de `length` mètres. Le dernier peut être partiel. */
 export function computeSplits(points: AnalysisPoint[], length = 1000): Split[] {
   const splits: Split[] = [];
   let distance = 0;
   let duration = 0;
+  // Distance parcourue avec un temps connu : seule elle donne une allure.
+  let timed = 0;
   let startAltitude = points[0]?.altitude_m ?? 0;
   let splitPoints: AnalysisPoint[] = [];
 
@@ -126,12 +130,14 @@ export function computeSplits(points: AnalysisPoint[], length = 1000): Split[] {
       index: splits.length,
       distance_m: distance,
       partial,
-      pace_s: (duration / distance) * length,
+      // Quelques mètres chronométrés après un saut ne disent rien de l'allure : 0, inconnue.
+      pace_s: timed >= MIN_TIMED_M ? (duration / timed) * length : 0,
       elevation_m: endAltitude - startAltitude,
       avg_hr: averageHeartRate(splitPoints),
     });
     distance = 0;
     duration = 0;
+    timed = 0;
     startAltitude = endAltitude;
     splitPoints = [];
   };
@@ -140,13 +146,32 @@ export function computeSplits(points: AnalysisPoint[], length = 1000): Split[] {
     const prev = points[i - 1];
     const point = points[i];
     const dt = secondsBetween(prev, point);
-    distance += calculateDistance(prev.lat, prev.lng, point.lat, point.lng);
-    if (dt > 0 && dt <= MAX_GAP_S) duration += dt;
+    let left = calculateDistance(prev.lat, prev.lng, point.lat, point.lng);
     splitPoints.push(point);
-    if (distance >= length) close(point.altitude_m, false);
+    if (dt > 0 && dt <= MAX_GAP_S) {
+      let time = dt;
+      let altitude = prev.altitude_m;
+      // La borne tombe en général au milieu d'un segment : on le partage, sans rien perdre.
+      while (distance < length && distance + left >= length) {
+        const share = (length - distance) / left;
+        altitude += (point.altitude_m - altitude) * share;
+        duration += time * share;
+        time -= time * share;
+        timed += length - distance;
+        left -= length - distance;
+        distance = length;
+        close(altitude, false);
+        if (left > 0) splitPoints.push(point);
+      }
+      duration += time;
+      timed += left;
+    }
+    distance += left;
+    // Un saut sans temps (pause, signal perdu) ne ferme pas un tronçon à lui seul.
+    if (distance >= length && timed > 0) close(point.altitude_m, false);
   }
   // Un reliquat trop court donnerait une allure sans signification.
-  if (distance >= 100) close(points[points.length - 1].altitude_m, true);
+  if (distance >= MIN_TIMED_M) close(points[points.length - 1].altitude_m, true);
 
   return splits;
 }

@@ -14,12 +14,15 @@ import { ALL_DATES, DateFilter } from '../utils/dateFilter';
 interface MapState {
   activities: ActivitySummary[];
   addActivity: (activity: ActivityData, title: string, source: ActivitySource) => Promise<void>;
-  loadActivities: () => Promise<void>;
+  /** Renvoie false en cas d'échec ; la liste affichée est alors conservée. */
+  loadActivities: () => Promise<boolean>;
   editActivity: (id: string, changes: { title: string; type: ActivityType }) => Promise<void>;
   removeActivity: (id: string) => Promise<void>;
   /** Période affichée par le fil et la carte. */
   dateFilter: DateFilter;
   setDateFilter: (filter: DateFilter) => void;
+  /** Dernières dates saisies, retrouvées en revenant au préréglage « Dates ». */
+  customRange: Pick<DateFilter, 'from' | 'to'>;
   /** Distance du mois en cours, en km. */
   getMonthlyDistance: () => number;
 }
@@ -31,7 +34,12 @@ export const useMapStore = create<MapState>((set, get) => ({
   activities: [],
   dateFilter: ALL_DATES,
 
-  setDateFilter: (dateFilter) => set({ dateFilter }),
+  customRange: {},
+
+  setDateFilter: (dateFilter) =>
+    set(dateFilter.preset === 'custom'
+      ? { dateFilter, customRange: { from: dateFilter.from, to: dateFilter.to } }
+      : { dateFilter }),
 
   editActivity: async (id, changes) => {
     await updateActivity(id, changes);
@@ -58,13 +66,14 @@ export const useMapStore = create<MapState>((set, get) => ({
 
   loadActivities: async () => {
     const load = ++latestLoad;
-    let activities: ActivitySummary[] = [];
     try {
-      activities = await listActivities();
+      const activities = await listActivities();
+      if (load === latestLoad) set({ activities });
+      return true;
     } catch (error) {
       console.error('[MapStore] Failed to load activities:', error);
+      return false;
     }
-    if (load === latestLoad) set({ activities });
   },
 
   getMonthlyDistance: () => {

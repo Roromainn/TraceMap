@@ -173,7 +173,7 @@ export default function ActivityDetailScreen() {
           <View style={styles.splitsList}>
             {computeSplits(activity.points, distanceStep(speedUnit)).map((split, _, all) => {
               // Le tronçon final, partiel, ne peut pas être « le plus rapide ».
-              const fullPaces = all.filter((s) => !s.partial).map((s) => s.pace_s);
+              const fullPaces = all.filter((s) => !s.partial && s.pace_s > 0).map((s) => s.pace_s);
               const isFastest = !split.partial && split.pace_s === Math.min(...fullPaces);
               const paceTotal = Math.round(split.pace_s);
               const elevation = Math.round(split.elevation_m);

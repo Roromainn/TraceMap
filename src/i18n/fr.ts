@@ -33,6 +33,7 @@ export const fr: Texts = {
     sharing: 'Partage indisponible sur cet appareil',
   },
   feed: {
+    refreshFailed: 'Actualisation impossible',
     refreshed: 'Activités actualisées',
     imported: 'Activité importée',
     importFailed: "Échec de l'import GPX",
@@ -135,6 +136,8 @@ export const fr: Texts = {
     logOut: 'Se déconnecter',
     logOutTitle: 'Déconnexion',
     logOutText: 'Êtes-vous sûr de vouloir vous déconnecter ?',
+    logOutRecording: 'L’enregistrement en cours sera perdu. Se déconnecter quand même ?',
+    logOutFailed: 'Déconnexion impossible. Vérifiez votre connexion et réessayez.',
     athlete: 'ATHLÈTE',
   },
   detail: {

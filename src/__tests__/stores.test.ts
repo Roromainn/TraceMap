@@ -36,13 +36,13 @@ describe('mapStore', () => {
     expect(useMapStore.getState().activities).toEqual([]);
   });
 
-  it('loads the activities, and empties the list on error', async () => {
+  it('loads the activities, and keeps the list on error', async () => {
     api.listActivities.mockResolvedValueOnce([summary('a1', new Date())]);
     await useMapStore.getState().loadActivities();
     expect(useMapStore.getState().activities).toHaveLength(1);
     api.listActivities.mockRejectedValueOnce(new Error('offline'));
-    await useMapStore.getState().loadActivities();
-    expect(useMapStore.getState().activities).toEqual([]);
+    await expect(useMapStore.getState().loadActivities()).resolves.toBe(false);
+    expect(useMapStore.getState().activities).toHaveLength(1);
   });
 
   it('ignores a load that was overtaken by a newer one', async () => {

@@ -7,7 +7,7 @@ import { useI18n } from '../../i18n';
 
 /** Choix de la période affichée, partagé par le fil et la carte. */
 export function DateFilterBar() {
-  const { dateFilter, setDateFilter } = useMapStore();
+  const { dateFilter, setDateFilter, customRange } = useMapStore();
   const { t } = useI18n();
   const [from, setFrom] = useState(dateFilter.from?.toLocaleDateString('fr-FR') ?? '');
   const [to, setTo] = useState(dateFilter.to?.toLocaleDateString('fr-FR') ?? '');
@@ -15,14 +15,16 @@ export function DateFilterBar() {
   // Le fil et la carte ont chacun leur barre : une date saisie sur l'une doit apparaître sur l'autre.
   // Une saisie incomplète (aucune date) est laissée telle quelle.
   useEffect(() => {
+    // Un autre préréglage n'a pas de dates : la saisie reste pour le retour à « Dates ».
+    if (dateFilter.preset !== 'custom') return;
     const follow = (date: Date | null | undefined) => (text: string) =>
       parseDate(text)?.getTime() === date?.getTime() ? text : date?.toLocaleDateString('fr-FR') ?? '';
     setFrom(follow(dateFilter.from));
     setTo(follow(dateFilter.to));
-  }, [dateFilter.from, dateFilter.to]);
+  }, [dateFilter.preset, dateFilter.from, dateFilter.to]);
 
   const choose = (preset: DatePreset) =>
-    setDateFilter(preset === 'custom' ? { preset, from: parseDate(from), to: parseDate(to) } : { preset });
+    setDateFilter(preset === 'custom' ? { preset, ...customRange } : { preset });
 
   const field = (label: string, value: string, onChange: (text: string) => void) => (
     <TextInput

@@ -4,6 +4,8 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useSessionStore } from '../../stores/sessionStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useMapStore } from '../../stores/mapStore';
+import { useRecordingStore } from '../../stores/recordingStore';
+import { useToast } from '../../contexts/ToastContext';
 import { colors } from '../../utils/colors';
 import { distanceUnit, SPEED_UNITS, toDistance } from '../../utils/units';
 import { LANGUAGE_NAMES, LanguageChoice, useI18n } from '../../i18n';
@@ -16,12 +18,14 @@ export default function ProfileScreen() {
   const { t, locale } = useI18n();
   const [showLanguages, setShowLanguages] = useState(false);
   const { getMonthlyDistance } = useMapStore();
+  const { status: recordingStatus, cancelRecording } = useRecordingStore();
+  const { showError } = useToast();
   const [showUnitSelector, setShowUnitSelector] = useState(false);
 
   const handleLogout = () => {
     Alert.alert(
       t.profile.logOutTitle,
-      t.profile.logOutText,
+      recordingStatus === 'idle' ? t.profile.logOutText : t.profile.logOutRecording,
       [
         { text: t.common.cancel, style: 'cancel' },
         {
@@ -30,7 +34,12 @@ export default function ProfileScreen() {
           onPress: async () => {
             setShowUnitSelector(false);
             // La redirection est faite par le garde d'authentification (app/_layout).
-            await signOut();
+            try {
+              await signOut();
+              cancelRecording();
+            } catch {
+              showError(t.profile.logOutFailed);
+            }
           },
         },
       ]

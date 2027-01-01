@@ -45,6 +45,8 @@ export const useRecordingStore = create<RecordingState>((set, get) => {
   // La durée se lit sur l'horloge : écran éteint, les minuteurs JavaScript ne tournent plus.
   let bankedMs = 0;
   let resumedAt = 0;
+  // Ce qui a été parcouru pendant une pause ne compte pas.
+  let justResumed = false;
 
   const elapsed = () => Math.round((bankedMs + Date.now() - resumedAt) / 1000);
   const stopTimer = () => {
@@ -75,12 +77,15 @@ export const useRecordingStore = create<RecordingState>((set, get) => {
       try {
         stopWatching = await watchPosition((point) => {
           const { status, session } = get();
-          if (status === 'tracking' && session) set({ session: withPoint(session, point) });
+          if (status !== 'tracking' || !session) return;
+          set({ session: justResumed ? { ...session, points: [...session.points, point] } : withPoint(session, point) });
+          justResumed = false;
         });
       } finally {
         starting = false;
       }
       bankedMs = 0;
+      justResumed = false;
       set({
         status: 'tracking',
         elapsedSeconds: 0,
@@ -98,6 +103,7 @@ export const useRecordingStore = create<RecordingState>((set, get) => {
     resumeRecording: () => {
       if (get().status !== 'paused') return;
       startTimer();
+      justResumed = true;
       set({ status: 'tracking' });
     },
 

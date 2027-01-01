@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView, Alert, TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -36,6 +36,12 @@ export default function RecordScreen() {
 
   const [activityName, setActivityName] = useState('');
   const [selectedType, setSelectedType] = useState<ActivityType>('run');
+  const saving = useRef(false);
+
+  // Le nom saisi ne doit pas resservir à la sortie suivante.
+  useEffect(() => {
+    if (status === 'idle') setActivityName('');
+  }, [status]);
 
 
   const stats = session ? {
@@ -81,7 +87,8 @@ export default function RecordScreen() {
 
   const handleSave = async () => {
     try {
-      if (!session) return;
+      if (!session || saving.current) return;
+      saving.current = true;
 
       const title = activityName.trim() || `${t.types[session.type]} - ${new Date().toLocaleDateString(locale)}`;
       
@@ -104,6 +111,8 @@ export default function RecordScreen() {
       router.push('/(tabs)');
     } catch (error: any) {
       showError(error.message || t.record.saveFailed);
+    } finally {
+      saving.current = false;
     }
   };
 
@@ -315,7 +324,7 @@ export default function RecordScreen() {
 
             <View style={[styles.modalFooter, { paddingBottom: bottom + 24 }]}>
               <TouchableOpacity style={[styles.modalButton, styles.discardButton]} onPress={handleDiscard} accessibilityRole="button">
-                <Text style={styles.discardButtonText}>Discard</Text>
+                <Text style={styles.discardButtonText}>{t.record.discard}</Text>
               </TouchableOpacity>
               <TouchableOpacity 
                 style={[styles.modalButton, styles.saveButton]} 
@@ -323,7 +332,7 @@ export default function RecordScreen() {
                 accessibilityRole="button"
               >
                 <MaterialIcons name="check" size={20} color={colors.white} />
-                <Text style={styles.saveButtonText}>Save Activity</Text>
+                <Text style={styles.saveButtonText}>{t.record.save}</Text>
               </TouchableOpacity>
             </View>
           </View>

@@ -38,10 +38,11 @@ export default function MapScreen() {
   const [tilted, setTilted] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const { lines, bounds } = useMemo(() => {
+  const { shown, lines, bounds } = useMemo(() => {
     const shown = filterByDate(activities, dateFilter).filter((a) => a.preview.length >= 2);
     const coordinates = shown.flatMap((a) => a.preview);
     return {
+      shown,
       lines: {
         type: 'FeatureCollection' as const,
         features: shown.map((a, i) => ({
@@ -54,7 +55,7 @@ export default function MapScreen() {
     };
   }, [activities, dateFilter]);
 
-  const selected = activities.find((a) => a.id === selectedId);
+  const selected = shown.find((a) => a.id === selectedId);
 
   const toggle = (label: string, active: boolean, onPress: () => void) => (
     <TouchableOpacity

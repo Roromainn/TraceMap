@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, RefreshControl } from 'react-native';
+import { View, Text, FlatList, ScrollView, TouchableOpacity, StyleSheet, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMapStore } from '../../stores/mapStore';
 import { useToast } from '../../contexts/ToastContext';
@@ -24,8 +24,8 @@ export default function FeedScreen() {
   const { showInfo, showSuccess, showError } = useToast();
 
   const handleRefresh = async () => {
-    await loadActivities();
-    showInfo(t.feed.refreshed);
+    if ((await loadActivities()) === false) showError(t.feed.refreshFailed);
+    else showInfo(t.feed.refreshed);
   };
 
   const handleActivityPress = (id: string) => {
@@ -57,7 +57,10 @@ export default function FeedScreen() {
 
   if (activities.length === 0) {
     return (
-      <View style={styles.empty}>
+      <ScrollView
+        contentContainerStyle={[styles.empty, { flexGrow: 1 }]}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={handleRefresh} tintColor={colors.primary} />}
+      >
         <View style={styles.emptyIllustration}>
           <Text style={styles.emptyIcon}>🗺️</Text>
           <Text style={styles.emptySubIcon}>📍</Text>
@@ -75,7 +78,7 @@ export default function FeedScreen() {
           <Text style={styles.emptyButtonText}>{t.feed.record}</Text>
         </TouchableOpacity>
         <ImportButton onFileSelected={handleFileSelected} />
-      </View>
+      </ScrollView>
     );
   }
 

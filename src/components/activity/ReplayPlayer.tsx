@@ -22,7 +22,7 @@ export default function ReplayPlayer({ points }: ReplayPlayerProps) {
   const { t } = useI18n();
 
   const totalPoints = points.length;
-  const progress = totalPoints > 0 ? (currentIndex / totalPoints) * 100 : 0;
+  const progress = totalPoints > 1 ? (currentIndex / (totalPoints - 1)) * 100 : 0;
 
   // Cleanup on unmount
   useEffect(() => {

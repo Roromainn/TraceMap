@@ -30,8 +30,27 @@ describe('computeSplits', () => {
     expect(splits).toHaveLength(3);
     expect(splits[0].pace_s).toBeCloseTo(200, -1);
     expect(splits[0].avg_hr).toBe(150);
-    expect(splits[0].elevation_m).toBe(40);
+    expect(splits[0].elevation_m).toBeCloseTo(40, 0);
+    // Aucun mètre perdu aux bornes : 100 segments d'environ 25 m.
+    expect(splits.reduce((sum, s) => sum + s.distance_m, 0)).toBeCloseTo(2501.9, 0);
     expect(splits[2].distance_m).toBeLessThan(1000);
+  });
+
+  it('never gives a pace to a jump made during a pause', () => {
+    // 500 m, puis 3 km sans temps connu, puis 600 m.
+    const at = (m: number, s: number) => ({
+      lat: 45 + m / 111_195, lng: 4, altitude_m: 100, heart_rate: 150, timestamp: new Date(s * 1000),
+    });
+    const splits = computeSplits([at(0, 0), at(500, 50), at(3500, 950), at(4100, 1010)]);
+    expect(splits.every((s) => s.pace_s > 90 && s.avg_hr === 150)).toBe(true);
+    expect(splits.reduce((sum, s) => sum + s.distance_m, 0)).toBeCloseTo(4100, -1);
+  });
+
+  it('gives no pace to a split timed over a few metres only', () => {
+    const at = (m: number, s: number) => ({
+      lat: 45 + m / 111_195, lng: 4, altitude_m: 100, heart_rate: null, timestamp: new Date(s * 1000),
+    });
+    expect(computeSplits([at(0, 0), at(3000, 900), at(3004, 901)]).map((s) => s.pace_s)).toEqual([0]);
   });
 
   it('returns nothing without enough points', () => {

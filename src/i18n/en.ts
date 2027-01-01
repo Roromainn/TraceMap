@@ -32,6 +32,7 @@ export const en = {
     sharing: 'Sharing is not available on this device',
   },
   feed: {
+    refreshFailed: 'Could not refresh activities',
     refreshed: 'Activities refreshed',
     imported: 'Activity imported',
     importFailed: 'GPX import failed',
@@ -134,6 +135,8 @@ export const en = {
     logOut: 'Log Out',
     logOutTitle: 'Log out',
     logOutText: 'Are you sure you want to log out?',
+    logOutRecording: 'The recording in progress will be lost. Log out anyway?',
+    logOutFailed: 'Could not log out. Check your connection and try again.',
     athlete: 'ATHLETE',
   },
   detail: {
