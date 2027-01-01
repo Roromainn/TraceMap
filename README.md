@@ -31,10 +31,13 @@
 - Date filter on the feed and the map: everything, 7, 30 or 90 days, or two dates
 
 ### 📁 Recording, import, export
-- GPS recording with pause and resume
+- GPS recording with pause and resume, which keeps running with the screen off (with a notification)
 - GPX import, with the activity type read from the file
 - Rename, change the type, delete
 - Export to GPX or TCX
+
+### 🌍 Languages
+- English and French, following the phone's language or chosen in the profile
 
 ### 🔐 Privacy
 - No social network, no data sharing
@@ -78,6 +81,30 @@ npm run android   # builds and installs the app
 ```
 
 After pulling new database changes, apply them with `npx supabase migration up`.
+
+### Windows: long paths
+
+The build can fail with `ninja: error: mkdir(...)` because the `ninja` shipped with the Android SDK (1.10) cannot create paths longer than 260 characters. Download [ninja 1.12 or later](https://github.com/ninja-build/ninja/releases), then save this as `ninja.gradle` outside the repository, with your own path:
+
+```groovy
+allprojects { p ->
+  p.afterEvaluate {
+    def android = p.extensions.findByName('android')
+    if (android != null) {
+      android.defaultConfig.externalNativeBuild.cmake.arguments '-DCMAKE_MAKE_PROGRAM=C:/tools/ninja/ninja.exe'
+    }
+  }
+}
+```
+
+Build with it from the `android/` folder, then install the APK:
+
+```powershell
+./gradlew assembleDebug --init-script C:/tools/ninja.gradle
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+A debug build loads its code from Metro: start it from the repository root with `npm start`, and run `adb reverse tcp:8081 tcp:8081`.
 
 ### Tests
 
